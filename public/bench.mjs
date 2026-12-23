@@ -1,4 +1,4 @@
-// Runs in Node, Bun, Deno, a browser or a Worker. No dependencies.
+// Runs in Node, Bun, a browser or a Worker. No dependencies.
 export function open(instance, width = 620, height = 440) {
   const e = instance.exports, enc = new TextEncoder(), dec = new TextDecoder()
   e.__wasm_call_ctors?.()
@@ -20,4 +20,15 @@ export function bench(app, n = 5000) {
   for (let i = 0; i < n; i += batch) { const t0 = performance.now(); for (let j = 0; j < batch; j++) { app.load(j & 1 ? a : b); app.step() } t.push((performance.now() - t0) / batch) }
   t.sort((x, y) => x - y)
   return { swaps: n, median_us: +(t[t.length >> 1] * 1000).toFixed(1), p99_batch_us: +(t[Math.floor(t.length * .99)] * 1000).toFixed(1) }
+}
+
+// CLI entrypoint (ignored when imported in browser / Cloudflare Worker)
+if (typeof process !== 'undefined' && process.argv?.[1] && typeof window === 'undefined') {
+  const entry = new URL(import.meta.url).pathname
+  if (process.argv[1] === entry || process.argv[1].endsWith('/bench.mjs') || process.argv[1] === 'bench.mjs') {
+    const { readFile } = await import('node:fs/promises')
+    const wasmPath = process.argv[2] || new URL('./surface.wasm', import.meta.url)
+    const { instance } = await WebAssembly.instantiate(await readFile(wasmPath), {})
+    console.log(JSON.stringify(bench(open(instance)), null, 2))
+  }
 }

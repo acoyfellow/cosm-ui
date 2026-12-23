@@ -133,7 +133,7 @@ input[type=range]{accent-color:var(--brand);flex:1}
 
 <main>
   <section class="hero">
-    <h1>One Blood UI core. Benchmark it on anything — even an R36S.</h1>
+    <h1>One Blood UI core. Benchmark it live on your machine.</h1>
     <p class="lead">The same Blood-compiled COSM engine runs in this browser tab, Cloudflare Workers, Node, Bun, and headless Linux (with macOS Metal rebuild and R36S hardware runs tracked below). Every number is measured live on your device or labelled with its exact hardware baseline and status.</p>
   </section>
 
@@ -169,7 +169,7 @@ input[type=range]{accent-color:var(--brand);flex:1}
       </div>
       <div class="r36s-bezel" id="r36s-bezel">
         <div class="row">
-          <span class="pill brand">R36S · RK3326 · 640×480 · 1 GB RAM · 0 MB BROWSER MODE</span>
+          <span class="pill brand">SIMULATED R36S BEZEL · 640×480 VIEWPORT</span>
           <span class="pill" id="r36s-hint">Keys: Z=A · X=B · A=X · S=Y · Arrows=D-Pad</span>
         </div>
         <div class="r36s-controls">
@@ -331,17 +331,17 @@ input[type=range]{accent-color:var(--brand);flex:1}
         <tbody id="matrix-body">
           <tr><td><strong>This Browser</strong></td><td id="mx-ren">Blood Wasm</td><td class="num">212 KB gz (0 imports)</td><td class="num" id="mx-you">Run bench above</td><td>Live now</td></tr>
           <tr><td><strong>R36S Handheld</strong> (RK3326, 1 GB, 640×480)</td><td>Target surface (not yet run with this Blood core)</td><td class="num">—</td><td class="num">Unmeasured on hardware</td><td>640×480 viewport simulated in Fun Bench</td></tr>
-          <tr><td><strong>Cloudflare Worker</strong> (local workerd)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">5,000 swaps / 230 ms</td><td>Verified in sandbox</td></tr>
-          <tr><td><strong>Bun v26.3</strong> (Linux x86_64)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">20.4 µs median swap</td><td>Verified in sandbox</td></tr>
-          <tr><td><strong>Node v22</strong> (Linux x86_64)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">31.0 µs median swap</td><td>Verified in sandbox</td></tr>
-          <tr><td><strong>Linux Headless GPU</strong> (wgpu + lavapipe)</td><td>Blood native binary</td><td class="num">1.46 MB ELF</td><td class="num">Headless PNG ok</td><td>Verified in sandbox</td></tr>
+          <tr><td><strong>Cloudflare Worker</strong> (local workerd, AMD EPYC 9965)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">5,000 swaps / 230 ms</td><td>Sandbox baseline (CPU-dependent)</td></tr>
+          <tr><td><strong>Bun</strong> (AMD EPYC 9965 Linux x86_64)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">20.6 µs median swap</td><td>Sandbox baseline (CPU-dependent)</td></tr>
+          <tr><td><strong>Node v22</strong> (AMD EPYC 9965 Linux x86_64)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">33.4 µs median swap</td><td>Sandbox baseline (CPU-dependent)</td></tr>
+          <tr><td><strong>Linux Headless GPU</strong> (wgpu + lavapipe, AMD EPYC 9965)</td><td>Blood native binary</td><td class="num">1.46 MB ELF</td><td class="num">Headless PNG ok</td><td>Sandbox baseline</td></tr>
           <tr><td><strong>macOS Metal</strong> (Apple Silicon)</td><td>Blood native binary</td><td class="num">—</td><td class="num">Not yet built for current core</td><td>Unverified (needs Mac build)</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="card">
-      <h3>Bench on Your Own Machine (Node / Bun / R36S)</h3>
+      <h3>Bench on Your Own Machine (Node / Bun)</h3>
       <pre id="cli-snippet">curl -fsSL https://cosm-ui.customer0.dev/surface.wasm -o surface.wasm &amp;&amp; \\
 curl -fsSL https://cosm-ui.customer0.dev/bench.mjs -o bench.mjs &amp;&amp; \\
 node -e "import fs from 'node:fs'; import {open,bench} from './bench.mjs'; const {instance}=await WebAssembly.instantiate(fs.readFileSync('surface.wasm'),{}); console.log(bench(open(instance),5000))"</pre>
@@ -374,10 +374,10 @@ node -e "import fs from 'node:fs'; import {open,bench} from './bench.mjs'; const
       </div>
 
       <div class="card">
-        <h3>R36S Pocket Mode</h3>
+        <h3>Simulated R36S Bezel (640×480)</h3>
         <p class="sub">Snaps the surface to 640×480 with a D-pad &amp; ABXY deck wired straight to the live Blood surface.</p>
         <div class="row">
-          <button class="btn pri" id="btn-r36s">Toggle R36S Bezel</button>
+          <button class="btn pri" id="btn-r36s">Toggle Simulated R36S Bezel</button>
           <span class="pill" id="r36s-stat">off</span>
         </div>
       </div>
@@ -821,7 +821,7 @@ function toggleR36S() {
 $('btn-r36s').addEventListener('click', toggleR36S);
 
 function r36sInput(key) {
-  $('press-log').textContent = \`R36S hardware input → [\${key}] (dispatched to COSM screen)\`;
+  $('press-log').textContent = \`Simulated R36S input → [\${key}] (dispatched to COSM screen)\`;
   const next = PRESETS.r36s.replace('640x480 · 0 MB browser · D-Pad + A/B/X/Y', \`Last R36S key: \${key} · rev #\${swapCount + 1}\`);
   applyCosm(next);
 }
