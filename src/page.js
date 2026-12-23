@@ -309,7 +309,7 @@ footer a:hover{color:var(--brand)}
           <tr><td><strong>Node v22</strong> (AMD EPYC 9965, Linux x86_64)</td><td>Blood Wasm CLI</td><td class="num">212 KB gz</td><td class="num">33.4 µs median</td><td class="ok">sandbox baseline</td></tr>
           <tr><td><strong>Cloudflare Worker</strong> (local workerd)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">5,000 / 230 ms</td><td class="ok">sandbox baseline</td></tr>
           <tr><td><strong>Linux Headless GPU</strong> (wgpu + lavapipe)</td><td>Blood native ELF</td><td class="num">1.46 MB</td><td class="num">headless PNG ok</td><td class="ok">sandbox baseline</td></tr>
-          <tr><td><strong>macOS Metal</strong> (Apple Silicon)</td><td>Blood native Mach-O</td><td class="num">—</td><td class="num">not yet rebuilt</td><td class="pend">pending Mac build</td></tr>
+          <tr><td><strong>macOS Metal</strong> (Apple M4 Pro, arm64)</td><td>Blood native Mach-O</td><td class="num">1.51 MB</td><td class="num">Metal · 7/7 tests</td><td class="ok">verified (blood 0.0.19)</td></tr>
           <tr><td><strong>R36S Target Spec</strong> (Rockchip RK3326 · 4× Cortex-A35 @ 1.5 GHz · Mali-G31 MP2 · 1 GB DDR3L · 640×480 IPS)</td><td>Linux /dev/fb0</td><td class="num">212 KB gz</td><td class="num">target spec</td><td class="pend">hardware unmeasured · viewport sim</td></tr>
         </tbody>
       </table>
