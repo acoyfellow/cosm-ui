@@ -19,7 +19,7 @@ export default {
     }
 
     if (url.pathname === '/3d' || url.pathname === '/3d/') {
-      const r = await env.ASSETS.fetch(new Request(new URL('/3d/index.html', url), request));
+      const r = await env.ASSETS.fetch(new Request(new URL('/3d/', url), request));
       const h = new Headers(r.headers);
       h.set('content-security-policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss: https:; object-src 'none'; base-uri 'self'");
       h.set('x-content-type-options', 'nosniff');
