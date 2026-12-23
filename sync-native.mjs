@@ -33,7 +33,7 @@ function connect() {
     } catch {}
   });
   ws.addEventListener('close', () => setTimeout(connect, 1500));
-  ws.addEventListener('error', () => ws.close());
+  ws.addEventListener('error', () => {});
 }
 
 await syncOnce();
