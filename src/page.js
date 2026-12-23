@@ -142,7 +142,7 @@ input[type=range]{accent-color:var(--brand);flex:1}
     <button class="tab" data-tab="ax" role="tab">2. AX Adoption Bench</button>
     <button class="tab" data-tab="speed" role="tab">3. Speed Bench</button>
     <button class="tab" data-tab="fun" role="tab">4. Fun Bench &amp; R36S</button>
-      <a class="tab" href="/3d/" style="text-decoration:none;border-color:rgba(243,128,32,.45);color:var(--brand)">5. 3D Game (Blood View.tris) ↗</a>
+      <a class="btn sm" href="/3d" style="text-decoration:none;border-color:rgba(243,128,32,.55);color:var(--brand);display:inline-flex;align-items:center">5. 3D Game (Blood View.tris) ↗</a>
   </nav>
 
   <!-- PERSISTENT LIVE BLOOD WASM SURFACE (shared across Live & Fun tabs) -->

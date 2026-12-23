@@ -18,7 +18,7 @@ export default {
       });
     }
 
-    if (url.pathname === '/3d') return Response.redirect(new URL('/3d/', url), 302);
+    if (url.pathname === '/3d' || url.pathname === '/3d/') return env.ASSETS.fetch(new Request(new URL('/3d/index.html', url), request));
     if (url.pathname === '/api/bench') {
       const t0 = Date.now();
       let wasmBytes = 0;
