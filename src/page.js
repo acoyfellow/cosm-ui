@@ -5,7 +5,7 @@ export const PAGE_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>cosm-ui — one Blood UI core, benchmarked live</title>
+<title>cosm-ui — instant UI hot-reload compiled with Blood</title>
 <meta name="description" content="One compact COSM wire UI spec compiled with Blood into zero-import WebAssembly (212 KB gz) and native wgpu, plus a playable 3D View.tris engine.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="/llms.txt">
@@ -136,10 +136,10 @@ footer a:hover{color:var(--brand)}
 <div class="sheet">
   <div class="corner">
     <span class="ren" id="hdr-renderer">Blood Wasm · booting…</span><span class="dot"></span>
-    <a href="#live">surface</a><span class="dot"></span>
-    <a href="#bench">bench</a><span class="dot"></span>
+    <a href="#live">hot reload</a><span class="dot"></span>
+    <a href="#bench">tiny wire</a><span class="dot"></span>
     <a href="#3d">3d</a><span class="dot"></span>
-    <a href="#runtimes">runtimes</a><span class="dot"></span>
+    <a href="#runtimes">anywhere</a><span class="dot"></span>
     <a href="/3d/">/3d ↗</a><span class="dot"></span>
     <a href="/llms.txt">llms.txt</a><span class="dot"></span>
     <a href="https://github.com/acoyfellow/cosm-ui">github ↗</a>
@@ -151,11 +151,11 @@ footer a:hover{color:var(--brand)}
       <span class="lockup-word">cosm-ui</span>
     </div>
     <p class="hero-lead">
-      one compact <a class="stamp" href="#live">cosm wire</a> spec compiled with blood.<br>
-      <a class="stamp" href="#bench" id="hero-ratio">5.6× smaller</a> than html. zero-import wasm + native <a class="stamp" href="#runtimes">wgpu</a>.<br>
-      includes a <a class="stamp gold" href="#3d">3d view.tris</a> engine.
+      instant <a class="stamp" href="#live">hot module reload</a> from a tiny wire spec, compiled with blood.<br>
+      <a class="stamp" href="#bench" id="hero-ratio">3.6× smaller</a> than html. zero bundler, zero refresh, <a class="stamp" href="#runtimes">runs anywhere</a>.<br>
+      includes <a class="stamp gold" href="#3d">3d out of the box</a> on webgpu &amp; native gpu.
     </p>
-    <p class="hero-note"><strong>measured live on your device.</strong> sandbox baselines cite exact host cpu (amd epyc 9965, linux x86_64).</p>
+    <p class="hero-note"><strong>edit on this page — live Blood Wasm on your device.</strong> sandbox baselines cite exact host cpu (amd epyc 9965, linux x86_64).</p>
 
     <div class="start">
       <div class="start-head">
@@ -180,8 +180,8 @@ footer a:hover{color:var(--brand)}
   <!-- BAND 1: LIVE BLOOD WASM SURFACE -->
   <section id="live" class="band">
     <div class="rail">
-      <h2>live surface</h2>
-      <p>real zero-import Blood Wasm (<code>surface.wasm</code>) running on your GPU/canvas. edit the wire and hot-swap with zero reload.</p>
+      <h2>hot module reload</h2>
+      <p>edit 10 lines of <code>COSM</code> and watch the live GPU UI update in microseconds — zero bundler, zero refresh, toggle state preserved by <code>#id</code>.</p>
       <div class="rail-links">
         <button class="rlink on" data-vp="620,360">620×360</button>
         <button class="rlink" data-vp="480,360">640×480 sim</button>
@@ -241,7 +241,7 @@ footer a:hover{color:var(--brand)}
   <!-- BAND 2: REALLY COMPACT (blood-lang.org bar chart) -->
   <section id="bench" class="band">
     <div class="rail">
-      <h2>really compact</h2>
+      <h2>tiny wire, fast swaps</h2>
       <div class="rail-stat"><span class="stamp" id="hl-stamp">5.6×</span> <span id="hl-copy">smaller wire payload than equivalent HTML + CSS for an agent approval screen.</span></div>
       <div class="rail-links">
         <button class="rlink" id="btn-run-wasm">run 5,000x wasm bench</button>
@@ -271,8 +271,8 @@ footer a:hover{color:var(--brand)}
   <!-- BAND 3: 3D IN BLOOD -->
   <section id="3d" class="band">
     <div class="rail">
-      <h2>3d in blood</h2>
-      <p>same blood core emitting 461–497 triangles/frame via <code>View.tris</code> — WebGPU <code>tri_vs</code>/<code>tri_fs</code>, Canvas 2D fallback, and Linux Vulkan ELF.</p>
+      <h2>3d out of the box</h2>
+      <p>real 3D triangles (<code>View.tris</code> on WebGPU <code>tri_vs</code>/<code>tri_fs</code>, Canvas 2D fallback, and native Linux Vulkan) from the same Blood engine.</p>
       <div class="rail-links">
         <a class="rlink" href="/3d/">play /3d ↗</a>
         <a class="rlink" href="https://github.com/acoyfellow/cosm-ui/tree/main/game3d">source ↗</a>
@@ -294,8 +294,8 @@ footer a:hover{color:var(--brand)}
   <!-- BAND 4: ONE WIRE, EVERY RUNTIME -->
   <section id="runtimes" class="band">
     <div class="rail">
-      <h2>one wire, every runtime</h2>
-      <p>zero-import Blood Wasm runs in browsers, Workers, Node, and Bun; the same Blood core compiles to native <code>wgpu</code>.</p>
+      <h2>runs anywhere</h2>
+      <p>Browser, Cloudflare Workers, Node, Bun, and native Linux Vulkan ELF from one core — plus target hardware specs for R36S and macOS Metal.</p>
     </div>
 
     <div class="tbl-wrap">
