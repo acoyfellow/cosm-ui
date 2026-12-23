@@ -579,7 +579,7 @@ export async function renderer(back, fail, overlay = null) {
         const showShapes = targets?.showShapes !== false
         const showLabels = targets?.showLabels !== false
         const prep = passApi.prepare(frame, w, h, scale)
-        const { part, baseFirst, ovFirst } = prep
+        const { part, baseFirst, ovFirst, baseTriCount, ovTriCount } = prep
         // When a quad in a higher band sits above an earlier text run in the same layer, each
         // active band is rendered to the layer's WebGPU canvas and composited onto the 2D labels
         // canvas (drawImage) before that band's text runs, then the WebGPU canvas is cleared so it
@@ -640,12 +640,12 @@ export async function renderer(back, fail, overlay = null) {
           const doOv = showShapes && showLabels && ovInterleave
           if (!doBase && !doOv) {
             const baseView = gpu.getCurrentTexture().createView({ format: target })
-            const hasOv = part.overlayCount > 0
+            const hasOv = part.overlayCount > 0 || ovTriCount > 0
             const command = device.createCommandEncoder()
-            passApi.encodePass(command, baseView, 0, part.baseCount)
+            passApi.encodePass(command, baseView, 0, part.baseCount, 0, baseTriCount)
             if (hasOv || overlayDirty) {
               const ovView = overlayGpu.getCurrentTexture().createView({ format: target })
-              passApi.encodePass(command, ovView, part.baseCount, part.overlayCount)
+              passApi.encodePass(command, ovView, part.baseCount, part.overlayCount, baseTriCount, ovTriCount)
             }
             device.queue.submit([command.finish()])
             overlayDirty = hasOv
@@ -657,7 +657,7 @@ export async function renderer(back, fail, overlay = null) {
               const baseRunBuckets = bucketRunsByBand(frame.runs, false, baseRuns)
               compositeLayer(back, baseView, baseInk, 0, baseFirst, part.baseCounts, part.baseCount, part.baseMaxBand, baseRuns, baseRunBuckets)
             } else {
-              passApi.submitPass(baseView, 0, part.baseCount)
+              passApi.submitPass(baseView, 0, part.baseCount, 0, baseTriCount)
               if (baseInk) labels(baseInk, frame.runs, w, h, scale, 'base', true)
             }
             if (doOv) {
@@ -666,10 +666,10 @@ export async function renderer(back, fail, overlay = null) {
               compositeLayer(overlay, ovView, overlayInk, part.baseCount, ovFirst, part.ovCounts, part.overlayCount, part.ovMaxBand, ovRuns, ovRunBuckets)
               overlayDirty = false
             } else {
-              const hasOv = part.overlayCount > 0
+              const hasOv = part.overlayCount > 0 || ovTriCount > 0
               if (hasOv || overlayDirty) {
                 const ovView = overlayGpu.getCurrentTexture().createView({ format: target })
-                passApi.submitPass(ovView, part.baseCount, part.overlayCount)
+                passApi.submitPass(ovView, part.baseCount, part.overlayCount, baseTriCount, ovTriCount)
                 overlayDirty = hasOv
               }
               if (overlayInk) labels(overlayInk, frame.runs, w, h, scale, 'overlay', true)
@@ -690,7 +690,7 @@ export async function renderer(back, fail, overlay = null) {
           compositeBands(back, baseView, baseInk, part.baseCount, ovFirst, part.ovCounts, part.overlayCount, part.ovMaxBand, ovRuns, ovRunBuckets)
           passApi.submitPass(baseView, 0, 0)
         } else {
-          passApi.submitPass(baseView, 0, part.baseCount + part.overlayCount)
+          passApi.submitPass(baseView, 0, part.baseCount + part.overlayCount, 0, baseTriCount + ovTriCount)
           if (baseInk) labels(baseInk, frame.runs, w, h, scale, 'all', true)
         }
         return baseInterleave || ovInterleave || crossLayer
@@ -949,15 +949,22 @@ async function quadPass(device, code, format) {
     vertex: { module, entryPoint: 'quad_vs' },
     fragment: { module, entryPoint: 'quad_fs', targets: [{ format, blend: { color: over, alpha: over } }] },
   })
+  const triPipeline = await device.createRenderPipelineAsync({
+    layout: 'auto',
+    vertex: { module, entryPoint: 'tri_vs' },
+    fragment: { module, entryPoint: 'tri_fs', targets: [{ format, blend: { color: over, alpha: over } }] },
+  })
   const allocate = (size, usage) => device.createBuffer({ size, usage: usage | GPUBufferUsage.COPY_DST })
   const uniforms = allocate(STRIDE.uniforms, GPUBufferUsage.UNIFORM)
   const uniformBuf = new ArrayBuffer(STRIDE.uniforms)
   const uniformF32 = new Float32Array(uniformBuf)
   const uniformU32 = new Uint32Array(uniformBuf)
-  let quadCap = 128, clipCap = 16, frameIx = 0
+  let quadCap = 128, clipCap = 16, triCap = 512, frameIx = 0
   let storage = allocate(quadCap * STRIDE.quad, GPUBufferUsage.STORAGE)
   let clips = allocate(clipCap * STRIDE.clip, GPUBufferUsage.STORAGE)
+  let triStorage = allocate(triCap * STRIDE.tri, GPUBufferUsage.STORAGE)
   let staging = new Uint8Array(0)
+  let triStaging = new Uint8Array(0)
   const bind = () => device.createBindGroup({
     layout: pipeline.getBindGroupLayout(0),
     entries: [
@@ -966,16 +973,26 @@ async function quadPass(device, code, format) {
       { binding: BINDING.clips, resource: { buffer: clips } },
     ],
   })
+  const bindTris = () => device.createBindGroup({
+    layout: triPipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: BINDING.uniforms, resource: { buffer: uniforms } },
+      { binding: BINDING.clips, resource: { buffer: clips } },
+      { binding: BINDING.triangles, resource: { buffer: triStorage } },
+    ],
+  })
   let group = bind()
+  let triGroup = bindTris()
 
   const prepare = (frame, width, height, scale) => {
     const quadCount = validCount(frame.quads, frame.count, STRIDE.quad)
     const fbClipCount = validCount(frame.clips, frame.clipCount, STRIDE.clip)
+    const triCount = validCount(frame.tris, frame.triCount, STRIDE.tri)
     const [field, pointerFocus] = suppressionTargets(frame)
     const part = scanQuads(frame.quads, quadCount, fbClipCount, field, pointerFocus)
     const validQuads = part.baseCount + part.overlayCount
 
-    let rebind = false
+    let rebind = false, rebindTris = false
     if (validQuads > quadCap) {
       while (quadCap < validQuads) quadCap *= 2
       storage.destroy()
@@ -987,8 +1004,16 @@ async function quadPass(device, code, format) {
       clips.destroy()
       clips = allocate(clipCap * STRIDE.clip, GPUBufferUsage.STORAGE)
       rebind = true
+      rebindTris = true
+    }
+    if (triCount > triCap) {
+      while (triCap < triCount) triCap *= 2
+      triStorage.destroy()
+      triStorage = allocate(triCap * STRIDE.tri, GPUBufferUsage.STORAGE)
+      rebindTris = true
     }
     if (rebind) group = bind()
+    if (rebindTris) triGroup = bindTris()
 
     uniformF32[0] = width
     uniformF32[1] = height
@@ -1019,10 +1044,39 @@ async function quadPass(device, code, format) {
     if (fbClipCount > 0) {
       device.queue.writeBuffer(clips, 0, frame.clips.buffer, frame.clips.byteOffset, fbClipCount * STRIDE.clip)
     }
-    return { part, baseFirst, ovFirst }
+
+    let baseTriCount = 0, ovTriCount = 0
+    if (triCount > 0) {
+      const tData = new DataView(frame.tris.buffer, frame.tris.byteOffset, triCount * STRIDE.tri)
+      let sawOv = false, directTris = true
+      for (let i = 0; i < triCount; i++) {
+        const isOv = (tData.getUint32(i * STRIDE.tri + 52, true) & QUAD_OVERLAY) !== 0
+        if (isOv) { sawOv = true; ovTriCount++ }
+        else { if (sawOv) directTris = false; baseTriCount++ }
+      }
+      const totalBytes = triCount * STRIDE.tri
+      if (directTris) {
+        device.queue.writeBuffer(triStorage, 0, frame.tris.buffer, frame.tris.byteOffset, totalBytes)
+      } else {
+        if (triStaging.byteLength < totalBytes) {
+          let cap = Math.max(512 * STRIDE.tri, triStaging.byteLength)
+          while (cap < totalBytes) cap *= 2
+          triStaging = new Uint8Array(cap)
+        }
+        const srcBytes = new Uint8Array(frame.tris.buffer, frame.tris.byteOffset, totalBytes)
+        let bi = 0, oi = baseTriCount
+        for (let i = 0; i < triCount; i++) {
+          const isOv = (tData.getUint32(i * STRIDE.tri + 52, true) & QUAD_OVERLAY) !== 0
+          const slot = isOv ? oi++ : bi++
+          triStaging.set(srcBytes.subarray(i * STRIDE.tri, (i + 1) * STRIDE.tri), slot * STRIDE.tri)
+        }
+        device.queue.writeBuffer(triStorage, 0, triStaging.buffer, 0, totalBytes)
+      }
+    }
+    return { part, baseFirst, ovFirst, baseTriCount, ovTriCount }
   }
 
-  const encodePass = (command, view, first, count) => {
+  const encodePass = (command, view, first, count, firstTri = 0, triCount = 0) => {
     const pass = command.beginRenderPass({ colorAttachments: [{
       view, loadOp: 'clear', clearValue: [0, 0, 0, 0], storeOp: 'store',
     }] })
@@ -1031,12 +1085,17 @@ async function quadPass(device, code, format) {
       pass.setBindGroup(0, group)
       pass.draw(6, count, 0, first)
     }
+    if (triCount > 0) {
+      pass.setPipeline(triPipeline)
+      pass.setBindGroup(0, triGroup)
+      pass.draw(3, triCount, 0, firstTri)
+    }
     pass.end()
   }
 
-  const submitPass = (view, first, count) => {
+  const submitPass = (view, first, count, firstTri = 0, triCount = 0) => {
     const command = device.createCommandEncoder()
-    encodePass(command, view, first, count)
+    encodePass(command, view, first, count, firstTri, triCount)
     device.queue.submit([command.finish()])
   }
 
@@ -1044,6 +1103,7 @@ async function quadPass(device, code, format) {
     try { uniforms.destroy?.() } catch {}
     try { storage.destroy?.() } catch {}
     try { clips.destroy?.() } catch {}
+    try { triStorage.destroy?.() } catch {}
   }
   return { prepare, encodePass, submitPass, destroy }
 }

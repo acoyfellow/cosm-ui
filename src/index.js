@@ -18,7 +18,13 @@ export default {
       });
     }
 
-    if (url.pathname === '/3d' || url.pathname === '/3d/') return env.ASSETS.fetch(new Request(new URL('/3d/index.html', url), request));
+    if (url.pathname === '/3d' || url.pathname === '/3d/') {
+      const r = await env.ASSETS.fetch(new Request(new URL('/3d/index.html', url), request));
+      const h = new Headers(r.headers);
+      h.set('content-security-policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss: https:; object-src 'none'; base-uri 'self'");
+      h.set('x-content-type-options', 'nosniff');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (url.pathname === '/api/bench') {
       const t0 = Date.now();
       let wasmBytes = 0;
@@ -48,7 +54,9 @@ export default {
 
     if (url.pathname === '/' || url.pathname === '/index.html') {
       return new Response(PAGE_HTML, {
-        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' },
+        headers: { 'content-type': 'text/html; charset=utf-8',
+          'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss: https:; object-src 'none'; base-uri 'self'",
+          'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=60' },
       });
     }
 

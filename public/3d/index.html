@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <base href="/3d/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>cosm-ui · Blood 3D (View.tris Wasm)</title>
@@ -165,17 +166,18 @@ function loop(now) {
   frameMsAvg = frameMsAvg * 0.85 + (t2 - t0) * 0.15
   fpsAvg = fpsAvg * 0.85 + (1000 / dt) * 0.15
 
-  if (now - lastUi > 120) {
+  if (now - lastUi > 250) {
     lastUi = now
     const over = win.hud(4) === 1
-    $('p-tris').textContent = fr.triCount + ' tris'
-    $('p-fps').textContent = fpsAvg.toFixed(0) + ' FPS'
-    $('s-score').textContent = win.hud(0).toLocaleString()
-    $('s-kills').textContent = String(win.hud(2))
-    $('s-shield').textContent = win.hud(1) + '%'
-    $('s-state').textContent = over ? 'GAME OVER' : autopilot ? 'AUTOPILOT' : (mask & 32) ? 'BOOST' : 'PLAYING'
-    $('s-step').textContent = stepMsAvg.toFixed(2) + ' ms'
-    $('s-frame').textContent = frameMsAvg.toFixed(2) + ' ms'
+    const setTxt = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v }
+    setTxt('p-tris', fr.triCount + ' tris')
+    setTxt('p-fps', fpsAvg.toFixed(0) + ' FPS')
+    setTxt('s-score', win.hud(0).toLocaleString())
+    setTxt('s-kills', String(win.hud(2)))
+    setTxt('s-shield', win.hud(1) + '%')
+    setTxt('s-state', over ? 'GAME OVER' : autopilot ? 'AUTOPILOT' : (mask & 32) ? 'BOOST' : 'PLAYING')
+    setTxt('s-step', stepMsAvg.toFixed(2) + ' ms')
+    setTxt('s-frame', frameMsAvg.toFixed(2) + ' ms')
   }
   requestAnimationFrame(loop)
 }
