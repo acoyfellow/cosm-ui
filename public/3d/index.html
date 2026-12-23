@@ -62,7 +62,8 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:400 13.5px/1.5 var(
     </div>
     <div class="row">
       <button type="button" class="btn on" data-vp="640x480">640×480</button>
-      <button type="button" class="btn" data-vp="360x360">360×360</button>
+      <button type="button" class="btn" data-vp="480x360">480×360</button>
+      <button type="button" class="btn" data-vp="320x240">320×240</button>
       <button type="button" class="btn" data-vp="240x240">240×240</button>
     </div>
   </div>
@@ -107,17 +108,19 @@ let W = 640, H = 480, DPR = Math.min(window.devicePixelRatio || 1, 2)
 let win = null
 
 function syncStageSize(notifyWasm = true) {
-  const r = stage.getBoundingClientRect()
-  if (!r.width || !r.height) return
+  const cw = stage.clientWidth
+  const ch = stage.clientHeight
+  if (!cw || !ch) return
   DPR = Math.min(window.devicePixelRatio || 1, 2)
-  W = Math.max(1, Math.round(r.width))
-  H = Math.max(1, Math.round(r.height))
-  const bw = Math.max(1, Math.round(r.width * DPR))
-  const bh = Math.max(1, Math.round(r.height * DPR))
+  const changed = (cw !== W || ch !== H)
+  W = Math.max(1, Math.round(cw))
+  H = Math.max(1, Math.round(ch))
+  const bw = Math.max(1, Math.round(cw * DPR))
+  const bh = Math.max(1, Math.round(ch * DPR))
   for (const c of stage.querySelectorAll('canvas')) {
     if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh }
   }
-  if (notifyWasm && win) win.step(performance.now(), 1, 0, W, H)
+  if (notifyWasm && win && changed) win.step(performance.now(), 1, 0, W, H)
 }
 syncStageSize(false)
 
@@ -188,6 +191,7 @@ window.__blood3d = { win, getState: () => ({
 let lastT = performance.now(), lastUi = 0
 function loop(now) {
   const dt = Math.max(1, now - lastT); lastT = now
+  if (stage.clientWidth !== W || stage.clientHeight !== H) syncStageSize(true)
   const t0 = performance.now()
   win.tick(1)
   const fr = win.step(now)

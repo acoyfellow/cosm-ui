@@ -75,7 +75,7 @@ code,pre,textarea{font-family:var(--mono)}
 .surface-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px;margin-top:14px;align-items:start}
 @media(max-width:780px){.surface-grid{grid-template-columns:1fr}}
 .stage-frame{background:var(--rec);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px;overflow-x:auto}
-#surface-shell{width:100%;max-width:620px;height:360px;position:relative;overflow:hidden;border:1px solid var(--line2);background:#141312;transition:width .16s,height .16s}
+#surface-shell{width:100%;max-width:620px;height:360px;position:relative;overflow:hidden;border:1px solid var(--line2);background:#141312}
 #surface{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none}
 #surface canvas,#surface #access,#surface #access-overlay{position:absolute;inset:0;display:block;width:100%;height:100%}
 .editor-wrap{display:flex;flex-direction:column;gap:8px}
@@ -183,10 +183,10 @@ footer a:hover{color:var(--brand)}
       <h2>hot module reload</h2>
       <p>edit 10 lines of <code>COSM</code> and watch the live GPU UI update in microseconds — zero bundler, zero refresh, toggle state preserved by <code>#id</code>.</p>
       <div class="rail-links">
-        <button class="rlink on" data-vp="620,360">620×360</button>
-        <button class="rlink" data-vp="480,360">640×480 sim</button>
-        <button class="rlink" data-vp="340,360">375×420</button>
-        <button class="rlink" data-vp="260,340">280×360</button>
+        <button class="rlink on" data-vp="620,360">auto (fit)</button>
+        <button class="rlink" data-vp="480,360">480×360 (4:3)</button>
+        <button class="rlink" data-vp="340,380">340×380 (phone)</button>
+        <button class="rlink" data-vp="260,340">260×340 (compact)</button>
       </div>
       <div class="rail-links">
         <button class="rlink" id="btn-r36s">simulated r36s bezel</button>
@@ -205,7 +205,7 @@ footer a:hover{color:var(--brand)}
       <div class="surface-grid">
         <div class="stage-frame">
           <div id="surface-shell">
-            <div id="surface" data-height="360" role="group" aria-label="Live Blood COSM surface"><canvas id="back" aria-hidden="true"></canvas><canvas id="labels" aria-hidden="true"></canvas><div id="access"></div></div>
+            <div id="surface" role="group" aria-label="Live Blood COSM surface"><canvas id="back" aria-hidden="true"></canvas><canvas id="labels" aria-hidden="true"></canvas><div id="access"></div></div>
           </div>
           <div class="r36s" id="r36s-bezel">
             <div class="pad">
@@ -499,8 +499,8 @@ document.querySelectorAll('[data-vp]').forEach(b => b.onclick = () => {
   const [w, h] = b.dataset.vp.split(',').map(Number);
   $('surface-shell').style.maxWidth = w + 'px';
   $('surface-shell').style.height = h + 'px';
-  $('surface').dataset.height = String(h);
   window.dispatchEvent(new Event('resize'));
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 });
 
 $('btn-r36s').onclick = () => {
@@ -661,9 +661,8 @@ $('btn-copy-receipt').onclick = () => {
 // Keep Blood Wasm surface backing buffer locked to CSS size at all widths
 const shellEl = $('surface-shell');
 const syncSurfaceSize = () => {
-  const r = shellEl.getBoundingClientRect();
-  if (r.height > 0) $('surface').dataset.height = String(Math.round(r.height));
   window.dispatchEvent(new Event('resize'));
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 };
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncSurfaceSize).observe(shellEl);
 
