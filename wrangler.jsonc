@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cosm-ui",
+  "main": "src/index.js",
+  "compatibility_date": "2026-04-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "TRANSFUSION_ROOM", "class_name": "TransfusionRoom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["TransfusionRoom"] }
+  ],
+  "routes": [
+    { "pattern": "cosm-ui.customer0.dev", "custom_domain": true }
+  ]
+}
