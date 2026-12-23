@@ -73,6 +73,7 @@ td:last-child{padding-right:0}
 small{display:block;margin-top:2px;font-size:15px;line-height:1.6;color:var(--mut)}
 .notes{margin-top:72px;display:grid;row-gap:28px;color:var(--mut)}
 
+.hl-p{color:#7c7670}.hl-tag{color:#f38020}.hl-attr{color:#e8b959}.hl-str{color:#86d1a4}.hl-kw{color:#f38020}.hl-id{color:#e8b959}
 .code{position:relative;border:1px solid var(--line);background:var(--card)}
 .code pre{padding:32px;overflow-x:auto;font:400 15px/1.75 var(--mono);tab-size:2}
 .code .link{position:absolute;top:26px;right:32px;padding-left:16px;background:var(--card);font-size:15px}
@@ -155,6 +156,10 @@ footer p{max-width:36em}
         <p>cosm-ui reads the new text and builds the next frame. Flip a switch, then edit the heading: the switch stays where you left it, because it has a name.</p>
       </div>
       <div class="row">
+        <h2>Where&rsquo;s the CSS and JS?</h2>
+        <p>Layout and styling live in the engine&rsquo;s theme, like a native OS, not a stylesheet. Your own code in JS, Python, Rust, or Blood receives clicks and toggles as plain events by #id, and sends back the next ten lines.</p>
+      </div>
+      <div class="row">
         <h2>Not tied to a browser</h2>
         <p>The engine is one WebAssembly file, 212 KB gzipped, that imports nothing. It also runs in Node and in a Worker. It is written in Blood, which builds native Mac and Linux programs too.</p>
       </div>
@@ -184,40 +189,40 @@ footer p{max-width:36em}
         <h2>Put it on a page</h2>
         <div>
           <p>Save this as index.html and open it. There is nothing to install.</p>
-          <div class="code"><pre id="starter" tabindex="0" aria-label="Starter page">&lt;!doctype html&gt;
-&lt;meta charset="utf-8"&gt;
-&lt;meta name="viewport" content="width=device-width"&gt;
-&lt;base href="https://cdn.jsdelivr.net/gh/acoyfellow/cosm-ui@5f17d10/public/"&gt;
+          <div class="code"><pre id="starter" tabindex="0" aria-label="Starter page"><span class="hl-p">&lt;!doctype html&gt;</span>
+<span class="hl-p">&lt;</span><span class="hl-tag">meta</span> <span class="hl-attr">charset</span><span class="hl-p">=</span><span class="hl-str">"utf-8"</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;</span><span class="hl-tag">meta</span> <span class="hl-attr">name</span><span class="hl-p">=</span><span class="hl-str">"viewport"</span> <span class="hl-attr">content</span><span class="hl-p">=</span><span class="hl-str">"width=device-width"</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;</span><span class="hl-tag">base</span> <span class="hl-attr">href</span><span class="hl-p">=</span><span class="hl-str">"https://cdn.jsdelivr.net/gh/acoyfellow/cosm-ui@5f17d10/public/"</span><span class="hl-p">&gt;</span>
 
-&lt;div id="surface" data-height="340"&gt;
-  &lt;canvas id="back"&gt;&lt;/canvas&gt;
-  &lt;canvas id="labels"&gt;&lt;/canvas&gt;
-  &lt;div id="access"&gt;&lt;/div&gt;
-&lt;/div&gt;
+<span class="hl-p">&lt;</span><span class="hl-tag">div</span> <span class="hl-attr">id</span><span class="hl-p">=</span><span class="hl-str">"surface"</span> <span class="hl-attr">data-height</span><span class="hl-p">=</span><span class="hl-str">"340"</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-tag">canvas</span> <span class="hl-attr">id</span><span class="hl-p">=</span><span class="hl-str">"back"</span><span class="hl-p">&gt;&lt;/</span><span class="hl-tag">canvas</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-tag">canvas</span> <span class="hl-attr">id</span><span class="hl-p">=</span><span class="hl-str">"labels"</span><span class="hl-p">&gt;&lt;/</span><span class="hl-tag">canvas</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-tag">div</span> <span class="hl-attr">id</span><span class="hl-p">=</span><span class="hl-str">"access"</span><span class="hl-p">&gt;&lt;/</span><span class="hl-tag">div</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-tag">div</span><span class="hl-p">&gt;</span>
 
-&lt;script type="module" src="host.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-addEventListener('cosm-press', e =&gt; console.log(e.detail.text))
-addEventListener('cosm-ready', () =&gt; cosm.load(&#96;col
-  h "Deploy to production?"
-  t "3 files changed. All checks passed."
-  row
-    m "Risk" "Low"
-    m "Rollout" "10%"
-  tgl #notify "Tell me when it lands" on
-  row
-    btn #approve "Approve" primary
-    btn #stop "Stop" danger&#96;))
-&lt;/script&gt;</pre><button type="button" class="link" data-copy="starter">Copy</button></div>
+<span class="hl-p">&lt;</span><span class="hl-tag">script</span> <span class="hl-attr">type</span><span class="hl-p">=</span><span class="hl-str">"module"</span> <span class="hl-attr">src</span><span class="hl-p">=</span><span class="hl-str">"host.js"</span><span class="hl-p">&gt;&lt;/</span><span class="hl-tag">script</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;</span><span class="hl-tag">script</span><span class="hl-p">&gt;</span>
+<span class="hl-kw">addEventListener</span>(<span class="hl-str">'cosm-press'</span>, e =&gt; console.log(e.detail.text))
+<span class="hl-kw">addEventListener</span>(<span class="hl-str">'cosm-ready'</span>, () =&gt; <span class="hl-kw">cosm.load</span>(&#96;<span class="hl-attr">col</span>
+  <span class="hl-attr">h</span> <span class="hl-str">"Deploy to production?"</span>
+  <span class="hl-attr">t</span> <span class="hl-str">"3 files changed. All checks passed."</span>
+  <span class="hl-attr">row</span>
+    <span class="hl-attr">m</span> <span class="hl-str">"Risk"</span> <span class="hl-str">"Low"</span>
+    <span class="hl-attr">m</span> <span class="hl-str">"Rollout"</span> <span class="hl-str">"10%"</span>
+  <span class="hl-attr">tgl</span> <span class="hl-id">#notify</span> <span class="hl-str">"Tell me when it lands"</span> <span class="hl-kw">on</span>
+  <span class="hl-attr">row</span>
+    <span class="hl-attr">btn</span> <span class="hl-id">#approve</span> <span class="hl-str">"Approve"</span> <span class="hl-kw">primary</span>
+    <span class="hl-attr">btn</span> <span class="hl-id">#stop</span> <span class="hl-str">"Stop"</span> <span class="hl-kw">danger</span>&#96;))
+<span class="hl-p">&lt;/</span><span class="hl-tag">script</span><span class="hl-p">&gt;</span></pre><button type="button" class="link" data-copy="starter">Copy</button></div>
         </div>
       </div>
       <div class="row">
         <h2>Time it yourself</h2>
         <div>
           <p>This runs 5,000 swaps in Node and prints the median.</p>
-          <div class="code"><pre id="bench" tabindex="0" aria-label="Benchmark commands">curl -sO https://cosm-ui.customer0.dev/surface.wasm
-curl -sO https://cosm-ui.customer0.dev/bench.mjs
-node bench.mjs surface.wasm</pre><button type="button" class="link" data-copy="bench">Copy</button></div>
+          <div class="code"><pre id="bench" tabindex="0" aria-label="Benchmark commands"><span class="hl-kw">curl</span> <span class="hl-attr">-sO</span> <span class="hl-str">https://cosm-ui.customer0.dev/surface.wasm</span>
+<span class="hl-kw">curl</span> <span class="hl-attr">-sO</span> <span class="hl-str">https://cosm-ui.customer0.dev/bench.mjs</span>
+<span class="hl-kw">node</span> bench.mjs <span class="hl-str">surface.wasm</span></pre><button type="button" class="link" data-copy="bench">Copy</button></div>
         </div>
       </div>
       <div class="row">
@@ -231,7 +236,7 @@ node bench.mjs surface.wasm</pre><button type="button" class="link" data-copy="b
     </section>
   </main>
 
-  <footer><p>COSM is the text format. <a href="https://cosmic.customer0.dev">cosmic</a> shows it in AI chats, and cosm-ui draws it with WebGPU, or Canvas 2D where there is none. Built by <a href="https://github.com/acoyfellow">@acoyfellow</a>.</p></footer>
+  <footer><p>COSM is the text format. <a href="https://cosmic.customer0.dev">cosmic</a> shows it in AI chats, <a href="https://cloudterm.customer0.dev">cloudterm</a> renders it inline in a terminal, and cosm-ui draws it with WebGPU, or Canvas 2D where there is none. Built by <a href="https://github.com/acoyfellow">@acoyfellow</a>.</p></footer>
 </div>
 
 <script type="module">
