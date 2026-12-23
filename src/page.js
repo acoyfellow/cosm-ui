@@ -77,7 +77,7 @@ code,pre,textarea{font-family:var(--mono)}
 .stage-frame{background:var(--rec);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px;overflow-x:auto}
 #surface-shell{width:100%;max-width:620px;height:360px;position:relative;overflow:hidden;border:1px solid var(--line2);background:#141312;transition:width .16s,height .16s}
 #surface{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none}
-#surface canvas{display:block;width:100%;height:100%}
+#surface canvas,#surface #access,#surface #access-overlay{position:absolute;inset:0;display:block;width:100%;height:100%}
 .editor-wrap{display:flex;flex-direction:column;gap:8px}
 .ed-head{display:flex;justify-content:space-between;align-items:center;font:500 11.5px/1 var(--mono);color:var(--mut)}
 textarea#cosm-src{width:100%;min-height:336px;resize:vertical;background:var(--rec);border:1px solid var(--line);color:#e6e1db;padding:10px;font:400 12px/1.5 var(--mono);outline:none}
@@ -111,7 +111,7 @@ textarea#cosm-src:focus{border-color:var(--brand)}
 /* Band 3: 3D in Blood */
 .d3-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:center}
 @media(max-width:640px){.d3-grid{grid-template-columns:1fr}}
-#mini3d{display:block;width:240px;height:150px;background:#090808;border:1px solid var(--line)}
+#mini3d{display:block;width:100%;max-width:280px;aspect-ratio:16/10;height:auto;background:#090808;border:1px solid var(--line)}
 .kv{display:grid;gap:6px;font:500 12.5px/1.4 var(--mono)}
 .kv div{display:flex;justify-content:space-between;gap:12px;padding-bottom:6px;border-bottom:1px solid rgba(44,42,39,.55)}
 .kv span{color:var(--mut)}
@@ -136,7 +136,7 @@ footer a:hover{color:var(--brand)}
 <div class="sheet">
   <div class="corner">
     <span class="ren" id="hdr-renderer">Blood Wasm · booting…</span><span class="dot"></span>
-    <a href="#surface">surface</a><span class="dot"></span>
+    <a href="#live">surface</a><span class="dot"></span>
     <a href="#bench">bench</a><span class="dot"></span>
     <a href="#3d">3d</a><span class="dot"></span>
     <a href="#runtimes">runtimes</a><span class="dot"></span>
@@ -151,7 +151,7 @@ footer a:hover{color:var(--brand)}
       <span class="lockup-word">cosm-ui</span>
     </div>
     <p class="hero-lead">
-      one compact <a class="stamp" href="#surface">cosm wire</a> spec compiled with blood.<br>
+      one compact <a class="stamp" href="#live">cosm wire</a> spec compiled with blood.<br>
       <a class="stamp" href="#bench" id="hero-ratio">5.6× smaller</a> than html. zero-import wasm + native <a class="stamp" href="#runtimes">wgpu</a>.<br>
       includes a <a class="stamp gold" href="#3d">3d view.tris</a> engine.
     </p>
@@ -177,7 +177,7 @@ footer a:hover{color:var(--brand)}
   </header>
 
   <!-- BAND 1: LIVE BLOOD WASM SURFACE -->
-  <section id="surface" class="band">
+  <section id="live" class="band">
     <div class="rail">
       <h2>live surface</h2>
       <p>real zero-import Blood Wasm (<code>surface.wasm</code>) running on your GPU/canvas. edit the wire and hot-swap with zero reload.</p>
@@ -656,14 +656,35 @@ $('btn-copy-receipt').onclick = () => {
   $('ch-status').textContent = 'receipt JSON copied';
 };
 
-// Band 3: Lightweight animated 3D wireframe preview
+// Keep Blood Wasm surface backing buffer locked to CSS size at all widths
+const shellEl = $('surface-shell');
+const syncSurfaceSize = () => {
+  const r = shellEl.getBoundingClientRect();
+  if (r.height > 0) $('surface').dataset.height = String(Math.round(r.height));
+  window.dispatchEvent(new Event('resize'));
+};
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncSurfaceSize).observe(shellEl);
+
+// Band 3: Lightweight animated 3D wireframe preview (DPR-aware, aspect-locked)
 const mc = $('mini3d'), mctx = mc.getContext('2d');
+let mw = 240, mh = 150, mdpr = 1;
+function syncMini3D() {
+  const r = mc.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  mdpr = Math.min(window.devicePixelRatio || 1, 2);
+  mw = r.width; mh = r.height;
+  const bw = Math.max(1, Math.round(mw * mdpr)), bh = Math.max(1, Math.round(mh * mdpr));
+  if (mc.width !== bw || mc.height !== bh) { mc.width = bw; mc.height = bh; }
+}
+syncMini3D();
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncMini3D).observe(mc);
 let mt = 0;
 function drawMini3D() {
   mt += 0.035;
+  mctx.setTransform(mdpr, 0, 0, mdpr, 0, 0);
   mctx.fillStyle = '#090808';
-  mctx.fillRect(0, 0, 240, 150);
-  const cx = 120, cy = 75, f = 145;
+  mctx.fillRect(0, 0, mw, mh);
+  const cx = mw * 0.5, cy = mh * 0.5, f = Math.min(mw, mh) * 0.96;
   for (let i = 10; i >= 1; i--) {
     const z = i * 1.15 - (mt % 1.15) + 0.5;
     const rad = (2.1 * f) / z;
@@ -677,8 +698,14 @@ function drawMini3D() {
     }
     mctx.stroke();
   }
+  const sc = Math.min(mw / 240, mh / 150);
   mctx.fillStyle = '#faf9f7';
-  mctx.beginPath(); mctx.moveTo(120, 92); mctx.lineTo(104, 114); mctx.lineTo(120, 108); mctx.lineTo(136, 114); mctx.closePath(); mctx.fill();
+  mctx.beginPath();
+  mctx.moveTo(cx, cy + 17 * sc);
+  mctx.lineTo(cx - 16 * sc, cy + 39 * sc);
+  mctx.lineTo(cx, cy + 33 * sc);
+  mctx.lineTo(cx + 16 * sc, cy + 39 * sc);
+  mctx.closePath(); mctx.fill();
   requestAnimationFrame(drawMini3D);
 }
 requestAnimationFrame(drawMini3D);

@@ -4,77 +4,86 @@
 <base href="/3d/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>cosm-ui · Blood 3D (View.tris Wasm)</title>
 <style>
-:root{--bg:#141312;--card:#1b1a18;--rec:#0e0d0c;--line:#2c2a27;--fg:#faf9f7;--mut:#a29d97;--brand:#f38020;--gold:#e8b959;--good:#4cc38a;--bad:#e5706b;--mono:ui-monospace,Menlo,monospace;--sans:system-ui,-apple-system,sans-serif}
+:root{
+  --bg:#141312;--rec:#0e0d0c;--line:#2c2a27;--line2:#3b3834;
+  --fg:#faf9f7;--mut:#a29d97;--dim:#746f6a;--brand:#f38020;--gold:#e8b959;--good:#4cc38a;--bad:#e5706b;
+  --sans:'Google Sans Flex',system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:'Google Sans Code',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/1.45 var(--sans)}
-header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#141312}
-.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.pill{font:600 11px/1 var(--mono);padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
-.pill.good{border-color:rgba(76,195,138,.45);color:var(--good)}
-.pill.brand{border-color:rgba(243,128,32,.45);color:var(--brand)}
-main{max-width:860px;margin:0 auto;padding:12px;display:grid;gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
-.btn{font:600 12px/1 var(--sans);padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--rec);color:var(--fg);cursor:pointer}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:400 13.5px/1.5 var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.sheet{width:min(900px,100vw - 32px);margin:0 auto;padding:18px 0 48px}
+@media(max-width:600px){.sheet{width:min(900px,100vw - 24px);padding:12px 0 36px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);font:500 12px/1 var(--mono)}
+.top a{color:var(--fg);text-decoration:none;font-weight:700}
+.top a:hover{color:var(--brand)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font:600 11px/1 var(--mono);padding:3px 7px;border:1px solid var(--line);color:var(--mut)}
+.tag.good{border-color:rgba(76,195,138,.45);color:var(--good)}
+.tag.brand{border-color:rgba(243,128,32,.45);color:var(--brand)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
+.btn{appearance:none;font:600 12px/1 var(--mono);padding:7px 11px;border:1px solid var(--line2);background:var(--rec);color:var(--fg);cursor:pointer}
 .btn:hover{border-color:var(--brand)}
 .btn.pri{background:var(--brand);color:#141312;border-color:var(--brand)}
-.btn.on{background:rgba(76,195,138,.18);color:var(--good);border-color:rgba(76,195,138,.5)}
-#stage-wrap{display:grid;place-items:center;background:var(--rec);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto}
-#stage{position:relative;width:640px;height:480px;border-radius:8px;overflow:hidden;border:1px solid #35322e;background:#090808;touch-action:none}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.stats{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
-.st{background:var(--rec);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.st b{display:block;font:700 15px/1.2 var(--mono);color:var(--gold)}
+.btn.on{background:rgba(76,195,138,.16);color:var(--good);border-color:rgba(76,195,138,.5)}
+#stage-wrap{display:flex;justify-content:center;align-items:center;background:var(--rec);border:1px solid var(--line);padding:10px}
+#stage{position:relative;width:min(var(--stage-w,640px),100%);aspect-ratio:var(--stage-ar,4/3);height:auto;overflow:hidden;border:1px solid var(--line2);background:#090808;touch-action:none}
+#stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.stats{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.st{background:var(--rec);border:1px solid var(--line);padding:8px 10px}
+.st b{display:block;font:700 14px/1.2 var(--mono);color:var(--gold)}
 .st span{font:500 10.5px/1.2 var(--mono);color:var(--mut)}
 </style>
 </head>
 <body>
-<header>
-  <div class="row">
-    <a href="/" style="color:#faf9f7;text-decoration:none;font-weight:700">← cosm-ui</a> <strong>· Blood 3D</strong>
-    <span class="pill brand">REAL BLOOD WASM · View.tris</span>
-    <span class="pill good" id="p-backend">loading…</span>
+<div class="sheet">
+  <header class="top">
+    <div class="row">
+      <a href="/">← cosm-ui</a>
+      <span class="tag brand">BLOOD 3D · View.tris</span>
+      <span class="tag good" id="p-backend">loading…</span>
+    </div>
+    <div class="row">
+      <span class="tag" id="p-tris">0 tris</span>
+      <span class="tag" id="p-fps">0 FPS</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="row">
+      <button type="button" class="btn pri" id="btn-restart">Restart (R)</button>
+      <button type="button" class="btn" id="btn-autopilot">Autopilot: OFF</button>
+      <button type="button" class="btn" id="btn-boost">Boost (Shift)</button>
+      <button type="button" class="btn" id="btn-fire">Fire (Space)</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn on" data-vp="640x480">640×480</button>
+      <button type="button" class="btn" data-vp="360x360">360×360</button>
+      <button type="button" class="btn" data-vp="240x240">240×240</button>
+    </div>
   </div>
-  <div class="row">
-    <span class="pill" id="p-tris">0 tris</span>
-    <span class="pill" id="p-fps">0 FPS</span>
+
+  <div id="stage-wrap">
+    <div id="stage">
+      <canvas id="surface" width="640" height="480"></canvas>
+      <canvas id="labels" width="640" height="480"></canvas>
+      <canvas id="overlay" width="640" height="480"></canvas>
+      <canvas id="overlay-labels" width="640" height="480"></canvas>
+    </div>
   </div>
-</header>
-<main>
-  <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <div class="row">
-        <button class="btn pri" id="btn-restart">Restart (R)</button>
-        <button class="btn" id="btn-autopilot">Autopilot: OFF</button>
-        <button class="btn" id="btn-boost">Boost (Shift)</button>
-        <button class="btn" id="btn-fire">Fire (Space)</button>
-      </div>
-      <div class="row">
-        <button class="btn" data-vp="640x480">640×480</button>
-        <button class="btn" data-vp="360x360">360×360</button>
-        <button class="btn" data-vp="240x240">240×240</button>
-      </div>
-    </div>
-    <div id="stage-wrap">
-      <div id="stage">
-        <canvas id="surface" width="640" height="480"></canvas>
-        <canvas id="labels" width="640" height="480"></canvas>
-        <canvas id="overlay" width="640" height="480"></canvas>
-        <canvas id="overlay-labels" width="640" height="480"></canvas>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="st"><b id="s-score">0</b><span>score</span></div>
-      <div class="st"><b id="s-kills">0</b><span>kills</span></div>
-      <div class="st"><b id="s-shield">100%</b><span>shield</span></div>
-      <div class="st"><b id="s-state">PLAYING</b><span>state</span></div>
-      <div class="st"><b id="s-step">—</b><span>wasm step ms</span></div>
-      <div class="st"><b id="s-frame">—</b><span>full frame ms</span></div>
-    </div>
-  </section>
-</main>
+
+  <div class="stats">
+    <div class="st"><b id="s-score">0</b><span>score</span></div>
+    <div class="st"><b id="s-kills">0</b><span>kills</span></div>
+    <div class="st"><b id="s-shield">100%</b><span>shield</span></div>
+    <div class="st"><b id="s-state">PLAYING</b><span>state</span></div>
+    <div class="st"><b id="s-step">—</b><span>wasm step ms</span></div>
+    <div class="st"><b id="s-frame">—</b><span>full frame ms</span></div>
+  </div>
+</div>
 <script type="module">
 import { renderer } from './render.js'
 import { openWindow } from './window.js'
@@ -93,11 +102,33 @@ async function loadWasmBytes() {
   return res.arrayBuffer()
 }
 
-let W = 640, H = 480
+let W = 640, H = 480, DPR = Math.min(window.devicePixelRatio || 1, 2)
+let win = null
+
+function syncStageSize(notifyWasm = true) {
+  const r = stage.getBoundingClientRect()
+  if (!r.width || !r.height) return
+  DPR = Math.min(window.devicePixelRatio || 1, 2)
+  W = Math.max(1, Math.round(r.width))
+  H = Math.max(1, Math.round(r.height))
+  const bw = Math.max(1, Math.round(r.width * DPR))
+  const bh = Math.max(1, Math.round(r.height * DPR))
+  for (const c of canvases) {
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh }
+  }
+  if (notifyWasm && win) win.step(performance.now(), 1, 0, W, H)
+}
+syncStageSize(false)
+
 const bytes = await loadWasmBytes()
-const win = await openWindow(bytes, W, H, false)
+win = await openWindow(bytes, W, H, false)
 const [backend, draw] = await renderer($('surface'), () => {}, $('overlay'))
 $('p-backend').textContent = `Blood Wasm · ${backend}`
+
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => syncStageSize(true)).observe(stage)
+}
+window.addEventListener('resize', () => syncStageSize(true))
 
 // Input bitmask: 1=Left, 2=Right, 4=Up, 8=Down, 16=Fire, 32=Boost
 let mask = 0, autopilot = false, stepMsAvg = 0, frameMsAvg = 0, fpsAvg = 60
@@ -140,17 +171,17 @@ $('btn-fire').onpointerdown = () => { mask |= 16; win.setInput(mask) }
 $('btn-fire').onpointerup = () => { mask &= ~16; win.setInput(mask) }
 
 document.querySelectorAll('[data-vp]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-vp]').forEach(x => x.classList.toggle('on', x === b))
   const [nw, nh] = b.dataset.vp.split('x').map(Number)
-  W = nw; H = nh
-  stage.style.width = W + 'px'; stage.style.height = H + 'px'
-  for (const c of canvases) { c.width = W; c.height = H }
-  win.step(performance.now(), 1, 0, W, H)
+  stage.style.setProperty('--stage-w', nw + 'px')
+  stage.style.setProperty('--stage-ar', `${nw} / ${nh}`)
+  syncStageSize(true)
 })
 
 window.__blood3d = { win, getState: () => ({
   score: win.hud(0), shield: win.hud(1), kills: win.hud(2), combo: win.hud(3),
   gameOver: win.hud(4), bolts: win.hud(5), shipX: (win.hud(6) / 1000) - 10, tick: win.hud(7),
-  autopilot, W, H
+  autopilot, W, H, DPR
 }) }
 
 let lastT = performance.now(), lastUi = 0
@@ -160,7 +191,7 @@ function loop(now) {
   win.tick(1)
   const fr = win.step(now)
   const t1 = performance.now()
-  draw(fr, W, H, 1)
+  draw(fr, W, H, DPR)
   const t2 = performance.now()
   stepMsAvg = stepMsAvg * 0.85 + (t1 - t0) * 0.15
   frameMsAvg = frameMsAvg * 0.85 + (t2 - t0) * 0.15
