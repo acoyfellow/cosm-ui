@@ -18,7 +18,7 @@ export const PAGE_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>cosm-ui · Benchmark Lab for Constrained Surfaces</title>
-<meta name="description" content="One Blood-compiled COSM core running in Browser, Worker, Node, Bun, Linux, macOS Metal, and R36S handhelds. Live AX, Speed, and Fun benchmarks.">
+<meta name="description" content="Blood-compiled COSM core benchmark lab for Browser, Worker, Node, Bun, Linux headless GPU, and constrained viewports (including 640x480 R36S simulation).">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <style>
 :root{
@@ -134,7 +134,7 @@ input[type=range]{accent-color:var(--brand);flex:1}
 <main>
   <section class="hero">
     <h1>One Blood UI core. Benchmark it on anything — even an R36S.</h1>
-    <p class="lead">The same Blood-compiled COSM engine runs in this browser tab, Cloudflare Workers, Node, Bun, headless Linux, macOS Metal, and 640×480 pocket handhelds. Every number below is measured live on your device or clearly labelled with its hardware baseline.</p>
+    <p class="lead">The same Blood-compiled COSM engine runs in this browser tab, Cloudflare Workers, Node, Bun, and headless Linux (with macOS Metal rebuild and R36S hardware runs tracked below). Every number is measured live on your device or labelled with its exact hardware baseline and status.</p>
   </section>
 
   <nav class="tabs" role="tablist">
@@ -215,7 +215,7 @@ input[type=range]{accent-color:var(--brand);flex:1}
         <div class="stats">
           <div class="st"><b id="m-raw">—</b><span>UTF-8 bytes</span></div>
           <div class="st"><b id="m-gz">—</b><span>real gzip bytes</span></div>
-          <div class="st"><b id="m-tok">—</b><span>est. tokens (~4 B)</span></div>
+          <div class="st"><b id="m-tok">—</b><span>est. tokens (~bytes/4)</span></div>
           <div class="st"><b id="m-swaps">0</b><span>live swaps</span></div>
         </div>
         <p class="sub">No hardcoded byte counts. Gzip size is computed live in your browser using <code>CompressionStream('gzip')</code>. Toggle state is preserved across hot-swaps whenever a toggle keeps its <code>#id</code>.</p>
@@ -239,13 +239,13 @@ input[type=range]{accent-color:var(--brand);flex:1}
       </div>
       <div class="stats" id="ax-summary">
         <div class="st"><b id="ax-ratio">—</b><span>fewer bytes vs HTML</span></div>
-        <div class="st"><b id="ax-tok-save">—</b><span>fewer est. tokens</span></div>
+        <div class="st"><b id="ax-tok-save">—</b><span>fewer est. tokens (~B/4)</span></div>
         <div class="st"><b id="ax-patch">—</b><span>1-line patch bytes</span></div>
-        <div class="st"><b id="ax-ttfi">—</b><span>stream finish @ 60 tok/s</span></div>
+        <div class="st"><b id="ax-ttfi">—</b><span>est. finish @ 60 tok/s</span></div>
       </div>
       <table>
         <thead>
-          <tr><th>Format</th><th>Raw Bytes</th><th>Real Gzip</th><th>Est. Tokens</th><th>vs COSM</th><th>Time @ 60 tok/s</th></tr>
+          <tr><th>Format</th><th>Raw Bytes</th><th>Real Gzip</th><th>Est. Tokens (~B/4)</th><th>vs COSM</th><th>Est. Time @ 60 tok/s</th></tr>
         </thead>
         <tbody id="ax-table">
           <tr><td colspan="6" class="sub">Click "Run AX Showdown" to measure all four formats live.</td></tr>
@@ -256,7 +256,7 @@ input[type=range]{accent-color:var(--brand);flex:1}
     <div class="card">
       <div class="row">
         <div>
-          <h3>Stream Race · Agent Generating UI at 60 tokens/sec</h3>
+          <h3>Stream Race · Simulated 60 est. tok/s (~240 B/s)</h3>
           <p class="sub">Watch COSM finish and mount on the live Blood Wasm surface while HTML/React are still streaming CSS.</p>
         </div>
         <button class="btn pri" id="btn-stream-race">Start Stream Race</button>
@@ -330,12 +330,12 @@ input[type=range]{accent-color:var(--brand);flex:1}
         </thead>
         <tbody id="matrix-body">
           <tr><td><strong>This Browser</strong></td><td id="mx-ren">Blood Wasm</td><td class="num">212 KB gz (0 imports)</td><td class="num" id="mx-you">Run bench above</td><td>Live now</td></tr>
-          <tr><td><strong>R36S Handheld</strong> (RK3326, 1 GB, 640×480)</td><td>Native libcairo → <code>/dev/fb0</code></td><td class="num">0 MB browser / X11</td><td class="num">105.5 ms full frame</td><td>Verified (commit dc381a4)</td></tr>
+          <tr><td><strong>R36S Handheld</strong> (RK3326, 1 GB, 640×480)</td><td>Target surface (not yet run with this Blood core)</td><td class="num">—</td><td class="num">Unmeasured on hardware</td><td>640×480 viewport simulated in Fun Bench</td></tr>
           <tr><td><strong>Cloudflare Worker</strong> (local workerd)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">5,000 swaps / 230 ms</td><td>Verified in sandbox</td></tr>
           <tr><td><strong>Bun v26.3</strong> (Linux x86_64)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">20.4 µs median swap</td><td>Verified in sandbox</td></tr>
           <tr><td><strong>Node v22</strong> (Linux x86_64)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">31.0 µs median swap</td><td>Verified in sandbox</td></tr>
           <tr><td><strong>Linux Headless GPU</strong> (wgpu + lavapipe)</td><td>Blood native binary</td><td class="num">1.46 MB ELF</td><td class="num">Headless PNG ok</td><td>Verified in sandbox</td></tr>
-          <tr><td><strong>macOS Metal</strong> (Apple Silicon)</td><td>Blood native binary</td><td class="num">~1.4 MB Mach-O</td><td class="num">Pending new-core build</td><td>Needs Mac build</td></tr>
+          <tr><td><strong>macOS Metal</strong> (Apple Silicon)</td><td>Blood native binary</td><td class="num">—</td><td class="num">Not yet built for current core</td><td>Unverified (needs Mac build)</td></tr>
         </tbody>
       </table>
     </div>
