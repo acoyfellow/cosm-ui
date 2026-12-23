@@ -155,7 +155,7 @@ footer a:hover{color:var(--brand)}
       <a class="stamp" href="#bench" id="hero-ratio">3.6× smaller</a> than html. zero bundler, zero refresh, <a class="stamp" href="#runtimes">runs anywhere</a>.<br>
       includes <a class="stamp gold" href="#3d">3d out of the box</a> on webgpu &amp; native gpu.
     </p>
-    <p class="hero-note"><strong>edit on this page — live Blood Wasm on your device.</strong> sandbox baselines cite exact host cpu (amd epyc 9965, linux x86_64).</p>
+    <p class="hero-note"><strong>COSM</strong> is the wire format. <a href="https://cosmic.customer0.dev" style="color:var(--gold);text-decoration:underline;text-underline-offset:2px">cosmic</a> puts it in AI chats &amp; MCP Apps. <strong>cosm-ui</strong> compiles that same wire in Blood for raw GPUs (WebGPU Wasm, desktop, and handhelds) with instant hot-reload.</p>
 
     <div class="start">
       <div class="start-head">
@@ -319,7 +319,7 @@ footer a:hover{color:var(--brand)}
   </main>
   <footer>
     <span>cosm-ui · Blood v0.0.19 · *AMD EPYC 9965 sandbox baselines</span>
-    <span><a href="/llms.txt">llms.txt</a> · <a href="/skill/SKILL.md">SKILL.md</a> · <a href="/3d/">/3d/</a> · <a href="https://github.com/acoyfellow/cosm-ui">github</a></span>
+    <span><a href="https://cosmic.customer0.dev">cosmic</a> · <a href="/llms.txt">llms.txt</a> · <a href="/skill/SKILL.md">SKILL.md</a> · <a href="/3d/">/3d/</a> · <a href="https://github.com/acoyfellow/cosm-ui">github</a></span>
   </footer>
 </div>
 

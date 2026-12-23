@@ -1,5 +1,7 @@
 export const LLMS_TXT = `# cosm-ui
 
+> COSM is the wire format. cosmic (https://cosmic.customer0.dev) puts it in AI chats & MCP Apps. cosm-ui compiles that same wire in Blood for raw GPUs (WebGPU Wasm, desktop, and handhelds) with instant hot-reload.
+>
 > One compact COSM wire UI spec compiled with Blood (v0.0.19) into zero-import WebAssembly (212 KB gz for 2D, 263 KB gz for 3D View.tris) and native wgpu binaries.
 
 ## Live URLs
