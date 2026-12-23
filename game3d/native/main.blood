@@ -1,0 +1,43 @@
+namespace wormhole3d_native
+
+// wormhole3d-native --shot out.png  (runs deterministic 20 ticks + 3 right-steer inputs, prints tris & frame time, writes 640x480 PNG)
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    let shot = args.len() == 2u64 && args[0u64] == "--shot"
+    let game = wormhole3d.Game.new()
+    if shot {
+        let i: u64 = 0u64
+        while i < 20u64 {
+            game.step_one()
+            if i == 5u64 || i == 6u64 || i == 7u64 {
+                let _ = wormhole3d.on(mut game, wormhole3d.Msg.Right, ui.Cmds.new<wormhole3d.Msg>())
+            }
+            i += 1u64
+        }
+    }
+    provide { ui.WindowHost } {
+        let r = if shot { ui.app.Runner.open_headless<ui.app.Main, wormhole3d.Msg>() } else { ui.app.Runner.open<ui.app.Main, wormhole3d.Msg>() }
+        defer r.close()
+        let frames: u64 = 0u64
+        while r.next(
+            mut game,
+            { _, mut sh =>
+                sh.window(ui.app.MAIN, "cosm-ui 3D (Blood View.tris)", 640.0, 480.0)
+                sh.every("tick", std.time.millis(if shot { 4i64 } else { 16i64 }), wormhole3d.Msg.Tick)
+            },
+            { _, s, mut v => wormhole3d.draw(s, mut v) },
+            { mut s, move msg, mut _ => { let _ = wormhole3d.on(mut s, move msg, ui.Cmds.new<wormhole3d.Msg>()) } },
+        ) {
+            frames += 1u64
+            if shot {
+                if frames < 3u64 { r.invalidate_all(); continue }
+                let ok = false
+                let _ = r.with_window(ui.app.MAIN) { mut w => ok = w.screenshot(args[1u64]) }
+                let tris = wormhole3d.build_scene_tris(game, 640.0, 480.0)
+                try { std.sys.Stdio.write_out("native_shot ok=${ok} tris=${tris.len()} score=${game.score} tick=${game.tick_n}\n")? } catch { std.sys.IoError { .. } => {} }
+                return if ok { 0u8 } else { 3u8 }
+            }
+        }
+    }
+    0u8
+}

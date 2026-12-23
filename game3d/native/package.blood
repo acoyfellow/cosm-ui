@@ -1,0 +1,10 @@
+Package {
+    name: "wormhole3d_native"
+    version: "0.1.0"
+    entry: "wormhole3d_native.main"
+    deps: [
+        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
+        Dep { name: "ui.app", source: .Blood, allow_ffi: true }
+        Dep { name: "wormhole3d", source: .Path { path: "../core" }, allow_ffi: true }
+    ]
+}

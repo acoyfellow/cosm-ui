@@ -1,0 +1,10 @@
+Package {
+    name: "wormhole3d_web"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
+        Dep { name: "ui.web", source: .Blood, allow_ffi: true }
+        Dep { name: "wormhole3d", source: .Path { path: "../core" }, allow_ffi: true }
+    ]
+    ffi: Ffi { symbols: ["open_surface", "close_surface", "step_surface", "edit_surface", "read_surface_*", "tick_game", "set_input", "set_touch", "set_autopilot", "reset_game", "read_hud_u64"] }
+}

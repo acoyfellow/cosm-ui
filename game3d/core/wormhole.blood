@@ -1,0 +1,454 @@
+/// Full playable 3D Wormhole Run in pure Blood (`ui.View.tris`).
+/// Zero platform imports — compiles identically to Wasm (browser) and Linux/macOS native GPU.
+namespace wormhole3d
+
+@derive(Copy, Eq)
+pub enum Msg {
+    Tick
+    Left
+    Right
+    Up
+    Down
+    Fire
+    Boost
+    Autopilot
+    Reset
+}
+
+@derive(Copy)
+pub struct Obstacle {
+    pub x: f32
+    pub y: f32
+    pub z: f32
+    pub r: f32
+    pub rot: f32
+    pub rs: f32
+    pub red: bool
+    pub alive: bool
+}
+
+@derive(Copy)
+pub struct Bolt {
+    pub x: f32
+    pub y: f32
+    pub z: f32
+    pub alive: bool
+}
+
+@derive(Copy)
+struct TriDepth {
+    z: f32
+    tri: ui.engine.TriInst
+}
+
+pub struct Game {
+    pub tick_n: u64 = 0u64
+    pub dist: f32 = 0.0
+    pub ship_x: f32 = 0.0
+    pub ship_y: f32 = -0.35
+    pub vx: f32 = 0.0
+    pub vy: f32 = 0.0
+    pub ship_roll: f32 = 0.0
+    // Bitmask: 1=Left, 2=Right, 4=Up, 8=Down, 16=Fire, 32=Boost
+    pub input_mask: u32 = 0u32
+    pub touch_active: bool = false
+    pub touch_x: f32 = 0.0
+    pub touch_y: f32 = 0.0
+    pub autopilot: bool = false
+    pub game_over: bool = false
+    pub fire_cd: u32 = 0u32
+    pub score: u64 = 0u64
+    pub combo: u64 = 1u64
+    pub kills: u64 = 0u64
+    pub shield: i32 = 100i32
+    pub obs: Vec<Obstacle> = []
+    pub bolts: Vec<Bolt> = []
+}
+
+fn init_obstacles() -> Vec<Obstacle> {
+    let out: Vec<Obstacle> = []
+    let i: u64 = 0u64
+    while i < 18u64 {
+        let fi = i.to_f32()
+        let ang = fi * 1.37
+        let rad = if i == 0u64 { 0.0 } else { 0.75 + (fi * 0.43 - (fi * 0.43).floor()) * 1.85 }
+        out.push(Obstacle {
+            x: if i == 0u64 { 0.0 } else { std.f32.cos(ang) * rad },
+            y: if i == 0u64 { -0.35 } else { std.f32.sin(ang) * rad },
+            z: 10.0 + fi * 3.1,
+            r: 0.48,
+            rot: fi * 0.5,
+            rs: if (i & 1u64) == 0u64 { 0.05 } else { -0.06 },
+            red: (i & 1u64) == 0u64,
+            alive: true,
+        })
+        i += 1u64
+    }
+    out
+}
+
+pub fn Game.new() -> Game {
+    Game { obs: init_obstacles() }
+}
+
+pub fn Game.reset(mut g: Game) {
+    g.tick_n = 0u64
+    g.dist = 0.0
+    g.ship_x = 0.0
+    g.ship_y = -0.35
+    g.vx = 0.0
+    g.vy = 0.0
+    g.ship_roll = 0.0
+    g.game_over = false
+    g.fire_cd = 0u32
+    g.score = 0u64
+    g.combo = 1u64
+    g.kills = 0u64
+    g.shield = 100i32
+    g.obs = init_obstacles()
+    g.bolts.clear()
+}
+
+pub fn Game.step_one(mut g: Game) {
+    if g.game_over { return }
+    let boosting = (g.input_mask & 32u32) != 0u32
+    let spd: f32 = if boosting { 2.1 } else { 1.0 }
+    g.tick_n += 1u64
+    g.dist += 0.34 * spd
+    g.score += (if boosting { 20u64 } else { 10u64 }) * g.combo
+
+    // Continuous steering: Autopilot, Touch drag, or Keyboard bitmask
+    if g.autopilot {
+        let tx = std.f32.sin(g.tick_n.to_f32() * 0.05) * 1.9
+        let ty = std.f32.cos(g.tick_n.to_f32() * 0.04) * 1.1
+        g.vx = (tx - g.ship_x) * 0.14
+        g.vy = (ty - g.ship_y) * 0.14
+    } else if g.touch_active {
+        g.vx = (g.touch_x - g.ship_x) * 0.24
+        g.vy = (g.touch_y - g.ship_y) * 0.24
+    } else {
+        let ax: f32 = (if (g.input_mask & 2u32) != 0u32 { 1.0 } else { 0.0 }) - (if (g.input_mask & 1u32) != 0u32 { 1.0 } else { 0.0 })
+        let ay: f32 = (if (g.input_mask & 4u32) != 0u32 { 1.0 } else { 0.0 }) - (if (g.input_mask & 8u32) != 0u32 { 1.0 } else { 0.0 })
+        g.vx = g.vx * 0.78 + ax * 0.055
+        g.vy = g.vy * 0.78 + ay * 0.048
+    }
+
+    g.ship_x += g.vx
+    if g.ship_x < -2.7 { g.ship_x = -2.7 }
+    if g.ship_x > 2.7 { g.ship_x = 2.7 }
+    g.ship_y += g.vy
+    if g.ship_y < -1.9 { g.ship_y = -1.9 }
+    if g.ship_y > 1.9 { g.ship_y = 1.9 }
+    g.ship_roll = g.ship_roll * 0.84 + (-g.vx * 2.2) * 0.16
+
+    // Fire plasma bolts
+    if g.fire_cd > 0u32 { g.fire_cd -= 1u32 }
+    let firing = ((g.input_mask & 16u32) != 0u32) || (g.autopilot && (g.tick_n % 10u64) == 0u64)
+    if firing && g.fire_cd == 0u32 {
+        g.fire_cd = 6u32
+        g.bolts.push(Bolt { x: g.ship_x - 0.34, y: g.ship_y, z: 3.9, alive: true })
+        g.bolts.push(Bolt { x: g.ship_x + 0.34, y: g.ship_y, z: 3.9, alive: true })
+    }
+
+    // Advance bolts & check bolt-obstacle hits
+    let bi: u64 = 0u64
+    while bi < g.bolts.len() {
+        if g.bolts[bi].alive {
+            g.bolts[bi].z += 1.45
+            if g.bolts[bi].z > 64.0 { g.bolts[bi].alive = false }
+            else {
+                let oi: u64 = 0u64
+                while oi < g.obs.len() {
+                    if g.obs[oi].alive {
+                        let dz = g.bolts[bi].z - g.obs[oi].z
+                        if dz > -1.4 && dz < 1.4 {
+                            let dx = g.bolts[bi].x - g.obs[oi].x
+                            let dy = g.bolts[bi].y - g.obs[oi].y
+                            let hr = g.obs[oi].r + 0.42
+                            if dx * dx + dy * dy < hr * hr {
+                                g.bolts[bi].alive = false
+                                g.obs[oi].z = 66.0
+                                g.kills += 1u64
+                                g.combo = if g.combo < 8u64 { g.combo + 1u64 } else { 8u64 }
+                                g.score += 150u64 * g.combo
+                                break
+                            }
+                        }
+                    }
+                    oi += 1u64
+                }
+            }
+        }
+        bi += 1u64
+    }
+
+    // Compact dead bolts when list grows
+    if g.bolts.len() > 24u64 {
+        let kept: Vec<Bolt> = []
+        let k: u64 = 0u64
+        while k < g.bolts.len() {
+            if g.bolts[k].alive { kept.push(g.bolts[k]) }
+            k += 1u64
+        }
+        g.bolts = kept
+    }
+
+    // Advance obstacles & check ship collision
+    let i: u64 = 0u64
+    while i < g.obs.len() {
+        g.obs[i].z -= 0.42 * spd
+        g.obs[i].rot += g.obs[i].rs
+        if g.obs[i].z < 3.7 && g.obs[i].z > 2.3 {
+            let dx = g.ship_x - g.obs[i].x
+            let dy = g.ship_y - g.obs[i].y
+            let hr = g.obs[i].r + 0.40
+            if dx * dx + dy * dy < hr * hr {
+                g.obs[i].z = 66.0
+                g.combo = 1u64
+                if !g.autopilot {
+                    g.shield = if g.shield > 20i32 { g.shield - 20i32 } else { 0i32 }
+                    if g.shield == 0i32 { g.game_over = true }
+                }
+            }
+        }
+        if g.obs[i].z < 1.2 {
+            g.obs[i].z += 56.0
+        }
+        i += 1u64
+    }
+}
+
+pub fn on(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        Msg.Tick => g.step_one()
+        Msg.Left => { g.ship_x = if g.ship_x - 0.35 < -2.7 { -2.7 } else { g.ship_x - 0.35 }; g.ship_roll = 0.28 }
+        Msg.Right => { g.ship_x = if g.ship_x + 0.35 > 2.7 { 2.7 } else { g.ship_x + 0.35 }; g.ship_roll = -0.28 }
+        Msg.Up => { g.ship_y = if g.ship_y + 0.30 > 1.9 { 1.9 } else { g.ship_y + 0.30 } }
+        Msg.Down => { g.ship_y = if g.ship_y - 0.30 < -1.9 { -1.9 } else { g.ship_y - 0.30 } }
+        Msg.Fire => {
+            if !g.game_over {
+                g.bolts.push(Bolt { x: g.ship_x - 0.34, y: g.ship_y, z: 3.9, alive: true })
+                g.bolts.push(Bolt { x: g.ship_x + 0.34, y: g.ship_y, z: 3.9, alive: true })
+            }
+        }
+        Msg.Boost => { g.input_mask = g.input_mask ^ 32u32 }
+        Msg.Autopilot => { g.autopilot = !g.autopilot; if g.game_over { g.reset() } }
+        Msg.Reset => g.reset()
+    }
+    cmds
+}
+
+fn clamp01(x: f32) -> f32 {
+    if x < 0.0 { 0.0 } else if x > 1.0 { 1.0 } else { x }
+}
+
+fn color_shaded(r: f32, g: f32, b: f32, shade: f32, z: f32) -> ui.Color {
+    let fog = clamp01(1.0 - z / 68.0)
+    let k = (if fog < 0.10 { 0.10 } else { fog }) * shade
+    ui.Color { r: clamp01(r * k), g: clamp01(g * k), b: clamp01(b * k), a: 1.0 }
+}
+
+fn push_tri(
+    mut list: Vec<TriDepth>,
+    ax: f32, ay: f32, bx: f32, by: f32, cx: f32, cy: f32,
+    r: f32, g: f32, b: f32, shade: f32, z_avg: f32,
+) {
+    let ink = color_shaded(r, g, b, shade, z_avg)
+    let t = ui.engine.tri_solid(ax, ay, bx, by, cx, cy, ink, 1.0, ui.engine.NO_CLIP, 0u32)
+    list.push(TriDepth { z: z_avg, tri: t })
+}
+
+fn push_box(mut list: Vec<TriDepth>, cx: f32, cy: f32, cz: f32, rad: f32, rot: f32, f: f32, hw: f32, hh: f32, r: f32, g: f32, b: f32) {
+    if cz - rad <= 0.6 { return }
+    let cr = std.f32.cos(rot)
+    let sr = std.f32.sin(rot)
+    let px: [f32; 8] = [0.0; 8]
+    let py: [f32; 8] = [0.0; 8]
+    let pz: [f32; 8] = [0.0; 8]
+    let i: u64 = 0u64
+    while i < 8u64 {
+        let vx = if (i & 1u64) != 0u64 { rad } else { -rad }
+        let vy = if (i & 2u64) != 0u64 { rad } else { -rad }
+        let vz = if (i & 4u64) != 0u64 { rad } else { -rad }
+        let rx = vx * cr - vz * sr
+        let rz = vx * sr + vz * cr
+        let zz = cz + rz
+        if zz <= 0.4 { return }
+        let s = f / zz
+        px[i] = hw + (cx + rx) * s
+        py[i] = hh - (cy + vy) * s
+        pz[i] = zz
+        i += 1u64
+    }
+    let f0: [u64; 6] = [0u64, 4u64, 0u64, 2u64, 0u64, 1u64]
+    let f1: [u64; 6] = [1u64, 6u64, 4u64, 3u64, 2u64, 5u64]
+    let f2: [u64; 6] = [3u64, 7u64, 5u64, 7u64, 6u64, 7u64]
+    let f3: [u64; 6] = [2u64, 5u64, 1u64, 6u64, 4u64, 3u64]
+    let sh: [f32; 6] = [0.95, 0.55, 0.72, 1.08, 0.65, 0.85]
+    let k: u64 = 0u64
+    while k < 6u64 {
+        let i0 = f0[k]; let i1 = f1[k]; let i2 = f2[k]; let i3 = f3[k]
+        let zm = (pz[i0] + pz[i1] + pz[i2] + pz[i3]) * 0.25
+        push_tri(mut list, px[i0], py[i0], px[i1], py[i1], px[i2], py[i2], r, g, b, sh[k], zm)
+        push_tri(mut list, px[i0], py[i0], px[i2], py[i2], px[i3], py[i3], r, g, b, sh[k] * 0.94, zm)
+        k += 1u64
+    }
+}
+
+pub fn build_scene_tris(g: Game, w: f32, h: f32) -> Vec<ui.engine.TriInst> {
+    let hw = w * 0.5
+    let hh = h * 0.5
+    let f = h * 1.12
+    let list: Vec<TriDepth> = []
+    list.reserve(640u64)
+
+    // 1. 3D Wormhole Tunnel: 16 rings x 8 sides x 2 tris = up to 256 tris (ring 0 clips when z0 <= 0.6)
+    let rings: u64 = 16u64
+    let sides: u64 = 8u64
+    let step_z: f32 = 4.0
+    let off_z = g.dist - (g.dist / step_z).floor() * step_z
+    let rad: f32 = 4.5
+    let two_pi: f32 = 6.2831853
+    let ri: u64 = 0u64
+    while ri < rings {
+        let z0 = 2.0 + ri.to_f32() * step_z - off_z
+        let z1 = z0 + step_z
+        if z0 > 0.6 {
+            let tw0 = g.dist * 0.02 + ri.to_f32() * 0.14
+            let tw1 = g.dist * 0.02 + (ri + 1u64).to_f32() * 0.14
+            let s0 = f / z0
+            let s1 = f / z1
+            let zm = (z0 + z1) * 0.5
+            let si: u64 = 0u64
+            while si < sides {
+                let a0 = (si.to_f32() / 8.0) * two_pi + tw0
+                let a1 = ((si + 1u64).to_f32() / 8.0) * two_pi + tw0
+                let b0 = (si.to_f32() / 8.0) * two_pi + tw1
+                let b1 = ((si + 1u64).to_f32() / 8.0) * two_pi + tw1
+                let x00 = hw + std.f32.cos(a0) * rad * s0
+                let y00 = hh - std.f32.sin(a0) * rad * s0
+                let x10 = hw + std.f32.cos(a1) * rad * s0
+                let y10 = hh - std.f32.sin(a1) * rad * s0
+                let x01 = hw + std.f32.cos(b0) * rad * s1
+                let y01 = hh - std.f32.sin(b0) * rad * s1
+                let x11 = hw + std.f32.cos(b1) * rad * s1
+                let y11 = hh - std.f32.sin(b1) * rad * s1
+                let alt = ((ri + si) & 1u64) == 0u64
+                let cr = if alt { 0.42 } else { 0.14 }
+                let cg = if alt { 0.22 } else { 0.13 }
+                let cb = if alt { 0.08 } else { 0.12 }
+                push_tri(mut list, x00, y00, x01, y01, x11, y11, cr, cg, cb, 1.0, zm)
+                push_tri(mut list, x00, y00, x11, y11, x10, y10, cr, cg, cb, 0.90, zm)
+                si += 1u64
+            }
+        }
+        ri += 1u64
+    }
+
+    // 2. 3D Rotating Obstacles (18 x 12 = 216 tris)
+    let oi: u64 = 0u64
+    while oi < g.obs.len() {
+        let o = g.obs[oi]
+        if o.alive {
+            if o.red {
+                push_box(mut list, o.x, o.y, o.z, o.r, o.rot, f, hw, hh, 0.90, 0.38, 0.36)
+            } else {
+                push_box(mut list, o.x, o.y, o.z, o.r, o.rot, f, hw, hh, 0.95, 0.50, 0.13)
+            }
+        }
+        oi += 1u64
+    }
+
+    // 3. Plasma Bolts (12 tris each, green)
+    let bi: u64 = 0u64
+    while bi < g.bolts.len() {
+        let b = g.bolts[bi]
+        if b.alive {
+            push_box(mut list, b.x, b.y, b.z, 0.10, 0.0, f, hw, hh, 0.30, 0.92, 0.55)
+        }
+        bi += 1u64
+    }
+
+    // 4. Player Ship (5 tris, banking roll)
+    let sx = g.ship_x; let sy = g.ship_y; let sz: f32 = 3.2
+    let cr = std.f32.cos(g.ship_roll); let sr = std.f32.sin(g.ship_roll)
+    let s_nose = f / (sz + 1.05)
+    let nx = hw + sx * s_nose
+    let ny = hh - (sy + 0.04) * s_nose
+    let s_top = f / (sz - 0.35)
+    let tx = hw + (sx - 0.24 * sr) * s_top
+    let ty = hh - (sy + 0.24 * cr) * s_top
+    let s_w = f / (sz - 0.55)
+    let lwx = hw + (sx + (-0.78 * cr - (-0.08) * sr)) * s_w
+    let lwy = hh - (sy + (-0.78 * sr + (-0.08) * cr)) * s_w
+    let rwx = hw + (sx + (0.78 * cr - (-0.08) * sr)) * s_w
+    let rwy = hh - (sy + (0.78 * sr + (-0.08) * cr)) * s_w
+    let s_tail = f / (sz - 0.62)
+    let tlx = hw + sx * s_tail
+    let tly = hh - (sy - 0.06) * s_tail
+    push_tri(mut list, nx, ny, lwx, lwy, tx, ty, 0.98, 0.97, 0.96, 1.05, 3.0)
+    push_tri(mut list, nx, ny, tx, ty, rwx, rwy, 0.98, 0.97, 0.96, 0.85, 3.0)
+    push_tri(mut list, tx, ty, lwx, lwy, tlx, tly, 0.95, 0.50, 0.13, 1.0, 2.8)
+    push_tri(mut list, tx, ty, tlx, tly, rwx, rwy, 0.95, 0.50, 0.13, 0.80, 2.8)
+    push_tri(mut list, nx, ny, rwx, rwy, lwx, lwy, 0.45, 0.43, 0.41, 0.55, 3.1)
+
+    // Painter's sort far-to-near (shell sort)
+    let n = list.len()
+    let gap = n / 2u64
+    while gap > 0u64 {
+        let i = gap
+        while i < n {
+            let tmp = list[i]
+            let j = i
+            while j >= gap && list[j - gap].z < tmp.z {
+                list[j] = list[j - gap]
+                j -= gap
+            }
+            list[j] = tmp
+            i += 1u64
+        }
+        gap = gap / 2u64
+    }
+
+    let out: Vec<ui.engine.TriInst> = []
+    out.reserve(n)
+    let k: u64 = 0u64
+    while k < n {
+        out.push(list[k].tri)
+        k += 1u64
+    }
+    out
+}
+
+pub fn draw(g: Game, mut v: ui.View<Msg>) {
+    v.key(.Char { ch: 'a' }, ui.Mods {}, Msg.Left)
+    v.key(.Char { ch: 'd' }, ui.Mods {}, Msg.Right)
+    v.key(.Char { ch: 'w' }, ui.Mods {}, Msg.Up)
+    v.key(.Char { ch: 's' }, ui.Mods {}, Msg.Down)
+    v.key(.Char { ch: ' ' }, ui.Mods {}, Msg.Fire)
+    v.key(.Char { ch: 'b' }, ui.Mods {}, Msg.Boost)
+    v.key(.Char { ch: 'r' }, ui.Mods {}, Msg.Reset)
+
+    let vp = v.vp()
+    let w = if vp.w > 1.0 { vp.w } else { 640.0 }
+    let h = if vp.h > 1.0 { vp.h } else { 480.0 }
+    let tris = build_scene_tris(g, w, h)
+    let tri_n = tris.len()
+
+    let bg = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0x090808u32, 1.0)) })
+    let hud_st = v.style(ui.Style { color: .Some(ui.Color.from_rgb(0xe8b959u32, 1.0)), font: ui.Font.sized(13.0, 0u8) })
+    let sub_st = v.style(ui.Style { color: .Some(ui.Color.from_rgb(0xfaf9f7u32, 1.0)), font: ui.Font.sized(12.0, 0u8) })
+    let over_st = v.style(ui.Style { color: .Some(ui.Color.from_rgb(0xe5706bu32, 1.0)), font: ui.Font.sized(18.0, 0u8) })
+    let mode_lbl = if g.game_over { "GAME OVER" } else if g.autopilot { "AUTOPILOT" } else if (g.input_mask & 32u32) != 0u32 { "BOOST 2.1x" } else { "PLAYING" }
+
+    v.col("root", ui.Box { w: .Fill, h: .Fill, pad: ui.Insets.all(10.0), gap: 8.0, style: bg }) { mut v =>
+        v.tris(tris.view_of())
+        v.row("hud", ui.Box { w: .Fill, gap: 14.0 }) { mut v =>
+            v.text("score", "SCORE ${g.score} · x${g.combo} · KILLS ${g.kills} · SHIELD ${g.shield}%", hud_st)
+            v.text("tris", "BLOOD View.tris · ${tri_n} tris · ${mode_lbl}", sub_st)
+        }
+        if g.game_over {
+            v.text("over", "SHIELD DEPLETED · SCORE ${g.score} · PRESS R OR RESTART", over_st)
+        }
+    }
+}
