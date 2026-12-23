@@ -17,7 +17,7 @@ Swap medians are machine-specific (sandbox baselines below were measured on **Li
 | **Node v22** (AMD EPYC 9965 Linux x86_64) | Blood Wasm (`surface.wasm`) | `212 KB` gz | `33.4 µs` median swap (`5,000` swaps) | Verified in sandbox |
 | **Cloudflare Worker** (local `workerd`, AMD EPYC 9965 Linux x86_64) | Blood Wasm (`surface.wasm`) | `212 KB` gz | `5,000` swaps in `230 ms` (`46 µs/swap`) | Verified in sandbox |
 | **Linux Headless GPU** (`wgpu` + `lavapipe`, AMD EPYC 9965 Linux x86_64) | Blood native ELF | `1.46 MB` ELF | Headless PNG render verified | Verified in sandbox |
-| **macOS Metal** (Apple M4 Pro, arm64) | Blood native Mach-O | `1.51 MB` (`1,587,163 B`) | `Metal.framework` linked · `7/7` Blood tests pass (`blood 0.0.19`) | Verified |
+| **macOS Metal** (Apple M4 Pro, arm64) | Blood native Mach-O | `1.51 MB` (`1,587,163 B`) | `5,000` frames + SHA-256 in `14.16 ms` median (`2.83 µs/frame`); `5,000` patch offers in `13.96 ms` (`2.79 µs`); `7/7` Blood tests | Verified (M4 Pro) |
 | **R36S Handheld** (RK3326, 640×480) | Target surface | — | Not yet measured on R36S hardware with this core | 640×480 viewport simulated in Fun Bench |
 
 > **Note on native video:** The previous `public/demo.mp4` was a headless webpage capture rather than a native Metal window capture and has been removed until a real native capture of the current core is recorded and frame-verified.
