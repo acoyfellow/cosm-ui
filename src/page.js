@@ -212,7 +212,7 @@ footer a:hover{color:var(--brand)}
               <button type="button" data-r36s="LEFT">◀</button><button type="button" data-r36s="OK">●</button><button type="button" data-r36s="RIGHT">▶</button>
               <div></div><button type="button" data-r36s="DOWN">▼</button><div></div>
             </div>
-            <span style="font:500 11px/1.3 var(--mono);color:var(--mut)">SIMULATED R36S BEZEL<br>browser viewport (not hardware)</span>
+            <span style="font:500 11px/1.3 var(--mono);color:var(--mut)">R36S TARGET SPEC · RK3326 · 1 GB DDR3L<br>640×480 IPS (simulated in browser)</span>
             <div class="pad">
               <div></div><button type="button" data-r36s="X">X</button><div></div>
               <button type="button" data-r36s="Y">Y</button><div></div><button type="button" data-r36s="A">A</button>
@@ -309,7 +309,7 @@ footer a:hover{color:var(--brand)}
           <tr><td><strong>Cloudflare Worker</strong> (local workerd)</td><td>Blood Wasm</td><td class="num">212 KB gz</td><td class="num">5,000 / 230 ms</td><td class="ok">sandbox baseline</td></tr>
           <tr><td><strong>Linux Headless GPU</strong> (wgpu + lavapipe)</td><td>Blood native ELF</td><td class="num">1.46 MB</td><td class="num">headless PNG ok</td><td class="ok">sandbox baseline</td></tr>
           <tr><td><strong>macOS Metal</strong> (Apple Silicon)</td><td>Blood native Mach-O</td><td class="num">—</td><td class="num">not yet rebuilt</td><td class="pend">pending Mac build</td></tr>
-          <tr><td><strong>R36S Handheld</strong> (RK3326, 640×480)</td><td>target surface</td><td class="num">—</td><td class="num">unmeasured</td><td class="pend">viewport simulated</td></tr>
+          <tr><td><strong>R36S Target Spec</strong> (Rockchip RK3326 · 4× Cortex-A35 @ 1.5 GHz · Mali-G31 MP2 · 1 GB DDR3L · 640×480 IPS)</td><td>Linux /dev/fb0</td><td class="num">212 KB gz</td><td class="num">target spec</td><td class="pend">hardware unmeasured · viewport sim</td></tr>
         </tbody>
       </table>
     </div>
@@ -368,12 +368,12 @@ const PRESETS = {
     btn #reset "Reset" secondary\`,
   r36s: \`col
   row
-    h "SIMULATED R36S · 640x480"
-    badge "SIM" warn
-  t "Browser viewport simulation (not hardware)."
+    h "R36S · Target Hardware Spec"
+    badge "RK3326" warn
+  t "4x Cortex-A35 @ 1.5 GHz · Mali-G31 MP2 · Linux /dev/fb0 (browser sim)."
   row
-    m "Viewport" "640x480"
-    m "Status" "Simulated"
+    m "Memory" "1 GB DDR3L"
+    m "Display" "640x480 IPS"
   tgl #haptic "Simulate confirm" on
   row
     btn #A "A · APPROVE" primary
@@ -511,7 +511,7 @@ $('btn-r36s').onclick = () => {
 };
 document.querySelectorAll('[data-r36s]').forEach(b => b.onclick = () => {
   $('press-log').textContent = \`Simulated R36S input → [\${b.dataset.r36s}]\`;
-  const next = PRESETS.r36s.replace('Browser viewport simulation (not hardware).', \`Simulated R36S key: \${b.dataset.r36s} · rev #\${swapCount + 1}\`);
+  const next = PRESETS.r36s.replace('4x Cortex-A35 @ 1.5 GHz · Mali-G31 MP2 · Linux /dev/fb0 (browser sim).', \`Simulated R36S key: \${b.dataset.r36s} · rev #\${swapCount + 1}\`);
   applyCosm(next);
 });
 

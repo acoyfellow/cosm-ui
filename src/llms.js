@@ -33,7 +33,8 @@ Indentation-scoped plaintext wire format (~5.6x smaller than equivalent HTML+CSS
 - Node v22 CLI Blood Wasm: 33.4 us median swap
 - Cloudflare Worker (local workerd): 5,000 swaps / 230 ms
 - 3D View.tris Blood Wasm: 740 KB raw / 263 KB gz, 0 imports, 461-497 tris/frame, 0.50 ms step, Firstlight VERIFIED (claim c56f6c05)
-- macOS Metal & R36S handheld hardware: pending real-hardware measurement (R36S 640x480 viewport is simulated in browser).
+- macOS Metal: pending real-hardware rebuild & capture.
+- R36S Target Hardware Spec (unmeasured on device; 640x480 viewport simulated): Rockchip RK3326, 4x Cortex-A35 @ 1.5 GHz, Mali-G31 MP2, 1 GB DDR3L, 640x480 IPS, Linux /dev/fb0.
 `;
 
 export const SKILL_MD = `---
