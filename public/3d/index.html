@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>cosm-ui · Blood 3D (View.tris Wasm)</title>
+<style>
+:root{--bg:#141312;--card:#1b1a18;--rec:#0e0d0c;--line:#2c2a27;--fg:#faf9f7;--mut:#a29d97;--brand:#f38020;--gold:#e8b959;--good:#4cc38a;--bad:#e5706b;--mono:ui-monospace,Menlo,monospace;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/1.45 var(--sans)}
+header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#141312}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pill{font:600 11px/1 var(--mono);padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+.pill.good{border-color:rgba(76,195,138,.45);color:var(--good)}
+.pill.brand{border-color:rgba(243,128,32,.45);color:var(--brand)}
+main{max-width:860px;margin:0 auto;padding:12px;display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+.btn{font:600 12px/1 var(--sans);padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--rec);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);color:#141312;border-color:var(--brand)}
+.btn.on{background:rgba(76,195,138,.18);color:var(--good);border-color:rgba(76,195,138,.5)}
+#stage-wrap{display:grid;place-items:center;background:var(--rec);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto}
+#stage{position:relative;width:640px;height:480px;border-radius:8px;overflow:hidden;border:1px solid #35322e;background:#090808;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+.st{background:var(--rec);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.st b{display:block;font:700 15px/1.2 var(--mono);color:var(--gold)}
+.st span{font:500 10.5px/1.2 var(--mono);color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <a href="/" style="color:#faf9f7;text-decoration:none;font-weight:700">← cosm-ui</a> <strong>· Blood 3D</strong>
+    <span class="pill brand">REAL BLOOD WASM · View.tris</span>
+    <span class="pill good" id="p-backend">loading…</span>
+  </div>
+  <div class="row">
+    <span class="pill" id="p-tris">0 tris</span>
+    <span class="pill" id="p-fps">0 FPS</span>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="btn pri" id="btn-restart">Restart (R)</button>
+        <button class="btn" id="btn-autopilot">Autopilot: OFF</button>
+        <button class="btn" id="btn-boost">Boost (Shift)</button>
+        <button class="btn" id="btn-fire">Fire (Space)</button>
+      </div>
+      <div class="row">
+        <button class="btn" data-vp="640x480">640×480</button>
+        <button class="btn" data-vp="360x360">360×360</button>
+        <button class="btn" data-vp="240x240">240×240</button>
+      </div>
+    </div>
+    <div id="stage-wrap">
+      <div id="stage">
+        <canvas id="surface" width="640" height="480"></canvas>
+        <canvas id="labels" width="640" height="480"></canvas>
+        <canvas id="overlay" width="640" height="480"></canvas>
+        <canvas id="overlay-labels" width="640" height="480"></canvas>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="st"><b id="s-score">0</b><span>score</span></div>
+      <div class="st"><b id="s-kills">0</b><span>kills</span></div>
+      <div class="st"><b id="s-shield">100%</b><span>shield</span></div>
+      <div class="st"><b id="s-state">PLAYING</b><span>state</span></div>
+      <div class="st"><b id="s-step">—</b><span>wasm step ms</span></div>
+      <div class="st"><b id="s-frame">—</b><span>full frame ms</span></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { renderer } from './render.js'
+import { openWindow } from './window.js'
+
+const $ = id => document.getElementById(id)
+const stage = $('stage')
+const canvases = ['surface', 'labels', 'overlay', 'overlay-labels'].map($)
+
+async function loadWasmBytes() {
+  const res = await fetch('./surface.wasm')
+  if (res.ok && (res.headers.get('content-type') || '').includes('wasm')) return res.arrayBuffer()
+  const gz = await fetch('./surface.wasm.gz')
+  if (gz.ok && typeof DecompressionStream !== 'undefined') {
+    return new Response(gz.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  }
+  return res.arrayBuffer()
+}
+
+let W = 640, H = 480
+const bytes = await loadWasmBytes()
+const win = await openWindow(bytes, W, H, false)
+const [backend, draw] = await renderer($('surface'), () => {}, $('overlay'))
+$('p-backend').textContent = `Blood Wasm · ${backend}`
+
+// Input bitmask: 1=Left, 2=Right, 4=Up, 8=Down, 16=Fire, 32=Boost
+let mask = 0, autopilot = false, stepMsAvg = 0, frameMsAvg = 0, fpsAvg = 60
+const keyBits = { ArrowLeft:1, a:1, A:1, ArrowRight:2, d:2, D:2, ArrowUp:4, w:4, W:4, ArrowDown:8, s:8, S:8, ' ':16, z:16, Z:16, Shift:32, x:32, X:32 }
+window.addEventListener('keydown', e => {
+  if (e.key === 'r' || e.key === 'R') { win.reset(); return }
+  if (keyBits[e.key]) { e.preventDefault(); mask |= keyBits[e.key]; win.setInput(mask) }
+})
+window.addEventListener('keyup', e => {
+  if (keyBits[e.key]) { mask &= ~keyBits[e.key]; win.setInput(mask) }
+})
+
+let dragPtr = null
+stage.addEventListener('pointerdown', e => {
+  dragPtr = e.pointerId; stage.setPointerCapture(e.pointerId)
+  const r = stage.getBoundingClientRect()
+  const nx = (((e.clientX - r.left) / r.width) * 2 - 1) * 2.7
+  const ny = (1 - ((e.clientY - r.top) / r.height) * 2) * 1.9
+  mask |= 16; win.setInput(mask); win.setTouch(nx, ny, true)
+})
+stage.addEventListener('pointermove', e => {
+  if (dragPtr !== e.pointerId) return
+  const r = stage.getBoundingClientRect()
+  const nx = (((e.clientX - r.left) / r.width) * 2 - 1) * 2.7
+  const ny = (1 - ((e.clientY - r.top) / r.height) * 2) * 1.9
+  win.setTouch(nx, ny, true)
+})
+stage.addEventListener('pointerup', () => { dragPtr = null; mask &= ~16; win.setInput(mask); win.setTouch(0, 0, false) })
+
+$('btn-restart').onclick = () => win.reset()
+$('btn-autopilot').onclick = () => {
+  autopilot = !autopilot
+  win.setAutopilot(autopilot)
+  $('btn-autopilot').textContent = 'Autopilot: ' + (autopilot ? 'ON' : 'OFF')
+  $('btn-autopilot').classList.toggle('on', autopilot)
+}
+$('btn-boost').onpointerdown = () => { mask |= 32; win.setInput(mask) }
+$('btn-boost').onpointerup = () => { mask &= ~32; win.setInput(mask) }
+$('btn-fire').onpointerdown = () => { mask |= 16; win.setInput(mask) }
+$('btn-fire').onpointerup = () => { mask &= ~16; win.setInput(mask) }
+
+document.querySelectorAll('[data-vp]').forEach(b => b.onclick = () => {
+  const [nw, nh] = b.dataset.vp.split('x').map(Number)
+  W = nw; H = nh
+  stage.style.width = W + 'px'; stage.style.height = H + 'px'
+  for (const c of canvases) { c.width = W; c.height = H }
+  win.step(performance.now(), 1, 0, W, H)
+})
+
+window.__blood3d = { win, getState: () => ({
+  score: win.hud(0), shield: win.hud(1), kills: win.hud(2), combo: win.hud(3),
+  gameOver: win.hud(4), bolts: win.hud(5), shipX: (win.hud(6) / 1000) - 10, tick: win.hud(7),
+  autopilot, W, H
+}) }
+
+let lastT = performance.now(), lastUi = 0
+function loop(now) {
+  const dt = Math.max(1, now - lastT); lastT = now
+  const t0 = performance.now()
+  win.tick(1)
+  const fr = win.step(now)
+  const t1 = performance.now()
+  draw(fr, W, H, 1)
+  const t2 = performance.now()
+  stepMsAvg = stepMsAvg * 0.85 + (t1 - t0) * 0.15
+  frameMsAvg = frameMsAvg * 0.85 + (t2 - t0) * 0.15
+  fpsAvg = fpsAvg * 0.85 + (1000 / dt) * 0.15
+
+  if (now - lastUi > 120) {
+    lastUi = now
+    const over = win.hud(4) === 1
+    $('p-tris').textContent = fr.triCount + ' tris'
+    $('p-fps').textContent = fpsAvg.toFixed(0) + ' FPS'
+    $('s-score').textContent = win.hud(0).toLocaleString()
+    $('s-kills').textContent = String(win.hud(2))
+    $('s-shield').textContent = win.hud(1) + '%'
+    $('s-state').textContent = over ? 'GAME OVER' : autopilot ? 'AUTOPILOT' : (mask & 32) ? 'BOOST' : 'PLAYING'
+    $('s-step').textContent = stepMsAvg.toFixed(2) + ' ms'
+    $('s-frame').textContent = frameMsAvg.toFixed(2) + ' ms'
+  }
+  requestAnimationFrame(loop)
+}
+window.__ready = true
+requestAnimationFrame(loop)
+</script>
+</body>
+</html>
