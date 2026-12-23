@@ -176,6 +176,7 @@ footer a:hover{color:var(--brand)}
     </div>
   </header>
 
+  <main>
   <!-- BAND 1: LIVE BLOOD WASM SURFACE -->
   <section id="live" class="band">
     <div class="rail">
@@ -315,6 +316,7 @@ footer a:hover{color:var(--brand)}
     </div>
   </section>
 
+  </main>
   <footer>
     <span>cosm-ui · Blood v0.0.19 · *AMD EPYC 9965 sandbox baselines</span>
     <span><a href="/llms.txt">llms.txt</a> · <a href="/skill/SKILL.md">SKILL.md</a> · <a href="/3d/">/3d/</a> · <a href="https://github.com/acoyfellow/cosm-ui">github</a></span>
