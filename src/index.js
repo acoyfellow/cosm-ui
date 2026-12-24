@@ -3,7 +3,8 @@ import { PAGE_HTML, FAVICON_SVG } from './page.js';
 import { LLMS_TXT, SKILL_MD } from './llms.js';
 export { TransfusionRoom };
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss: https:; object-src 'none'; base-uri 'self'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss: https: https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'";
+const HSTS = 'max-age=31536000; includeSubDomains; preload';
 
 const MIME_OVERRIDE = {
   '.wasm': 'application/wasm',
@@ -17,7 +18,11 @@ export default {
 
     if (url.pathname === '/favicon.svg') {
       return new Response(FAVICON_SVG, {
-        headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=3600' },
+        headers: {
+          'content-type': 'image/svg+xml',
+          'cache-control': 'public, max-age=3600',
+          'strict-transport-security': HSTS,
+        },
       });
     }
 
@@ -25,6 +30,7 @@ export default {
       return new Response(LLMS_TXT, {
         headers: {
           'content-type': 'text/plain; charset=utf-8',
+          'strict-transport-security': HSTS,
           'x-content-type-options': 'nosniff',
           'cache-control': 'public, max-age=300',
           'access-control-allow-origin': '*',
@@ -36,6 +42,7 @@ export default {
       return new Response(SKILL_MD, {
         headers: {
           'content-type': 'text/markdown; charset=utf-8',
+          'strict-transport-security': HSTS,
           'x-content-type-options': 'nosniff',
           'cache-control': 'public, max-age=300',
           'access-control-allow-origin': '*',
@@ -47,6 +54,7 @@ export default {
       const r = await env.ASSETS.fetch(new Request(new URL('/3d/', url), request));
       const h = new Headers(r.headers);
       h.set('content-security-policy', CSP);
+      h.set('strict-transport-security', HSTS);
       h.set('x-content-type-options', 'nosniff');
       return new Response(r.body, { status: r.status, headers: h });
     }
@@ -66,7 +74,13 @@ export default {
           edge_ms: ms,
           note: `Cloudflare Worker loaded ${wasmBytes} B Blood Wasm from Assets in ${ms} ms`,
         },
-        { headers: { 'cache-control': 'no-store', 'access-control-allow-origin': '*' } }
+        {
+          headers: {
+            'cache-control': 'no-store',
+            'strict-transport-security': HSTS,
+            'access-control-allow-origin': '*',
+          },
+        }
       );
     }
 
@@ -83,6 +97,7 @@ export default {
         headers: {
           'content-type': 'text/html; charset=utf-8',
           'content-security-policy': CSP,
+          'strict-transport-security': HSTS,
           'x-content-type-options': 'nosniff',
           'cache-control': 'public, max-age=60',
         },
@@ -97,6 +112,7 @@ export default {
         if (MIME_OVERRIDE[ext]) {
           const h = new Headers(res.headers);
           h.set('content-type', MIME_OVERRIDE[ext]);
+          h.set('strict-transport-security', HSTS);
           h.set('access-control-allow-origin', '*');
           return new Response(res.body, { status: res.status, headers: h });
         }
