@@ -31,11 +31,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .page{max-width:1168px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 
-.top{display:flex;justify-content:space-between;align-items:center;padding-top:32px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 28px;padding-top:32px}
 .name{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:-.01em}
 .name svg{width:32px;height:32px;display:block}
-.top a{color:var(--mut);text-decoration:none}
-.top a:hover{color:var(--fg)}
+.ring{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:15px}
+.ring a{color:var(--mut);text-decoration:none}
+.ring a:hover{color:var(--fg)}
+.ring a[aria-current="page"]{color:var(--fg);font-weight:600;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:1px;text-underline-offset:.32em}
+.foot-ring{margin-top:24px}
 
 .hero{padding-top:clamp(80px,9.5vw,124px)}
 h1{max-width:12.5em;font-size:clamp(42px,6vw,72px);line-height:1.04;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
@@ -113,7 +116,7 @@ footer p{max-width:36em}
 <div class="page">
   <header class="top">
     <div class="name"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30A22 22 0 0 1 50 30H37A9 9 0 0 0 19 30Z" fill="#faf9f7"/><path d="M58 34A22 22 0 0 1 14 34H27A9 9 0 0 0 45 34Z" fill="#f38020"/></svg>cosm-ui</div>
-    <a href="https://github.com/acoyfellow/cosm-ui">GitHub</a>
+    <nav class="ring" aria-label="COSM ecosystem"><a href="https://cosm.customer0.dev/">cosm</a><a href="https://cosm-ui.customer0.dev/" aria-current="page">cosm-ui</a><a href="https://cosmic.customer0.dev/">cosmic</a><a href="https://cloudterm.customer0.dev/">cloudterm</a><a href="https://coey.dev/cosm">story</a><a href="https://spore.customer0.dev/acoyfellow/cosm-ui">Spore</a><a href="https://github.com/acoyfellow/cosm-ui">GitHub</a></nav>
   </header>
 
   <main>
@@ -236,7 +239,18 @@ footer p{max-width:36em}
     </section>
   </main>
 
-  <footer><p>COSM is the text format. <a href="https://cosmic.customer0.dev">cosmic</a> shows it in AI chats, <a href="https://cloudterm.customer0.dev">cloudterm</a> renders it inline in a terminal, and cosm-ui draws it with WebGPU, or Canvas 2D where there is none. Built by <a href="https://github.com/acoyfellow">@acoyfellow</a>.</p></footer>
+  <footer>
+    <p>COSM is the text format. <a href="https://cosm.customer0.dev/">cosm.computer</a> is the front door, <a href="https://cosmic.customer0.dev/">cosmic</a> shows it in AI chats, <a href="https://cloudterm.customer0.dev/">cloudterm</a> renders it inline in a terminal, and cosm-ui draws it with WebGPU, or Canvas 2D where there is none. Built by <a href="https://github.com/acoyfellow">@acoyfellow</a>.</p>
+    <nav class="ring foot-ring" aria-label="COSM ecosystem">
+      <a href="https://cosm.customer0.dev/">cosm</a>
+      <a href="https://cosm-ui.customer0.dev/" aria-current="page">cosm-ui</a>
+      <a href="https://cosmic.customer0.dev/">cosmic</a>
+      <a href="https://cloudterm.customer0.dev/">cloudterm</a>
+      <a href="https://coey.dev/cosm">coey.dev/cosm</a>
+      <a href="https://spore.customer0.dev/acoyfellow/cosm-ui">Spore</a>
+      <a href="https://github.com/acoyfellow/cosm-ui">GitHub</a>
+    </nav>
+  </footer>
 </div>
 
 <script type="module">
