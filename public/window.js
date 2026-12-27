@@ -5,8 +5,9 @@ import {
 } from './abi.js'
 import { readRuns } from './render.js'
 import { formatTrap } from './trap.js'
+import { normalizeCosm } from './cosm2.js'
 
-export { ABI_VERSION, HEADER_WORDS, MAX_EDIT_BYTES }
+export { ABI_VERSION, HEADER_WORDS, MAX_EDIT_BYTES, normalizeCosm }
 
 const EMPTY_U8 = new Uint8Array(0)
 const MAX_I32 = 0x7fffffff
@@ -194,7 +195,7 @@ export async function openWindow(bytes, width, height, reduced) {
   return {
     get dead() { return dead },
     load(source) {
-      const p = encoder.encode(source)
+      const p = encoder.encode(normalizeCosm(source))
       return guard(() => { ensurePlane(planes.input, Math.max(p.length, 1)); new Uint8Array(e.memory.buffer, planes.input.ptr, p.length).set(p); return !!e.load_cosm(handle, planes.input.ptr, p.length) })
     },
     event() {
