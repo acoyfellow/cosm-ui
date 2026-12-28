@@ -116,7 +116,7 @@ footer p{max-width:36em}
 <div class="page">
   <header class="top">
     <div class="name"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30A22 22 0 0 1 50 30H37A9 9 0 0 0 19 30Z" fill="#faf9f7"/><path d="M58 34A22 22 0 0 1 14 34H27A9 9 0 0 0 45 34Z" fill="#f38020"/></svg>cosm-ui</div>
-    <nav class="ring" aria-label="COSM ecosystem"><a href="https://cosm.customer0.dev/">cosm</a><a href="https://cosm-ui.customer0.dev/" aria-current="page">cosm-ui</a><a href="https://cosmic.customer0.dev/">cosmic</a><a href="https://cosmic.customer0.dev/browser">browser</a><a href="https://cloudterm.customer0.dev/">cloudterm</a><a href="https://prove.customer0.dev">prove</a><a href="https://coey.dev/cosm">story</a><a href="https://spore.customer0.dev/acoyfellow/cosm-ui">Spore</a><a href="https://github.com/acoyfellow/cosm-ui">GitHub</a></nav>
+    <nav class="ring" aria-label="COSM ecosystem"><a href="https://cosm.customer0.dev/">cosm</a><a href="https://cosm-ui.customer0.dev/" aria-current="page">cosm-ui</a><a href="https://cosmic.customer0.dev/">cosmic</a><a href="https://cosmic.customer0.dev/browser">browser</a><a href="https://cloudterm.customer0.dev/">cloudterm</a><a href="https://coey.dev/cosm">story</a><a href="https://spore.customer0.dev/acoyfellow/cosm-ui">Spore</a><a href="https://github.com/acoyfellow/cosm-ui">GitHub</a></nav>
   </header>
 
   <main>
@@ -247,7 +247,6 @@ footer p{max-width:36em}
       <a href="https://cosmic.customer0.dev/">cosmic</a>
       <a href="https://cosmic.customer0.dev/browser">browser</a>
       <a href="https://cloudterm.customer0.dev/">cloudterm</a>
-      <a href="https://prove.customer0.dev">prove</a>
       <a href="https://coey.dev/cosm">coey.dev/cosm</a>
       <a href="https://spore.customer0.dev/acoyfellow/cosm-ui">Spore</a>
       <a href="https://github.com/acoyfellow/cosm-ui">GitHub</a>
