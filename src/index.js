@@ -27,26 +27,16 @@ export default {
     }
 
     if (url.pathname === '/llms.txt') {
-      return new Response(LLMS_TXT, {
-        headers: {
-          'content-type': 'text/plain; charset=utf-8',
-          'strict-transport-security': HSTS,
-          'x-content-type-options': 'nosniff',
-          'cache-control': 'public, max-age=300',
-          'access-control-allow-origin': '*',
-        },
+      return new Response(null, {
+        status: 301,
+        headers: { location: 'https://cosmic.customer0.dev/llms.txt', 'cache-control': 'public, max-age=300', 'strict-transport-security': HSTS },
       });
     }
 
     if (url.pathname === '/skill/SKILL.md') {
-      return new Response(SKILL_MD, {
-        headers: {
-          'content-type': 'text/markdown; charset=utf-8',
-          'strict-transport-security': HSTS,
-          'x-content-type-options': 'nosniff',
-          'cache-control': 'public, max-age=300',
-          'access-control-allow-origin': '*',
-        },
+      return new Response(null, {
+        status: 301,
+        headers: { location: 'https://cosmic.customer0.dev/skill.md', 'cache-control': 'public, max-age=300', 'strict-transport-security': HSTS },
       });
     }
 
@@ -93,13 +83,12 @@ export default {
     }
 
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      return new Response(PAGE_HTML, {
+      return new Response(null, {
+        status: 301,
         headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'content-security-policy': CSP,
+          location: 'https://cosmic.customer0.dev/components',
+          'cache-control': 'public, max-age=300',
           'strict-transport-security': HSTS,
-          'x-content-type-options': 'nosniff',
-          'cache-control': 'public, max-age=60',
         },
       });
     }
